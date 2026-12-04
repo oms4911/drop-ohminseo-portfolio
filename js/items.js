@@ -6,15 +6,15 @@ const save=()=>{},count=()=>got.reduce((a,b)=>a+b,0),ready=()=>count()===N;
 G.items={got,count,ready,reset(){got.fill(0);save();pieces.forEach(p=>p.root.visible=true);hud()}};
 const SK={spider:'DASH',pubg:'GRENADE',maple:'SHURIKEN',lineage:'SPEAR',marble:'DICE PET'},skName=()=>SK[G.theme||'spider'];
 // ---- geometry
-const hx=(t0,t1,yc,sc,steps)=>{const q=[],P=(t,k)=>{const a=t*TURNS*6.2832+k*Math.PI;return[Math.cos(a)*R*sc,(t-yc)*N*H*sc,Math.sin(a)*R*sc]};
-for(let s=0;s<steps;s++){const ta=t0+(t1-t0)*s/steps,tb=t0+(t1-t0)*(s+1)/steps;for(const k of[0,1])q.push(...P(ta,k),...P(tb,k));if(s%2===0)q.push(...P(ta,0),...P(ta,1))}return q};
+const hx=(t0,t1,yc,sc,steps,rg=2)=>{const q=[],P=(t,k)=>{const a=t*TURNS*6.2832+k*Math.PI;return[Math.cos(a)*R*sc,(t-yc)*N*H*sc,Math.sin(a)*R*sc]};
+for(let s=0;s<steps;s++){const ta=t0+(t1-t0)*s/steps,tb=t0+(t1-t0)*(s+1)/steps;for(const k of[0,1])q.push(...P(ta,k),...P(tb,k));if(s%rg===0)q.push(...P(ta,0),...P(ta,1))}return q};
 const ring=(r,y,op)=>{const m=G.poly(r,40,INK,op);m.rotation.x=-Math.PI/2;m.position.y=y;return m};
 // ---- pieces: [area, local x, local z]
 const SPOTS=[[0,-14,-8],[1,-10,-8],[2,-8,-10],[3,-6,-10],[4,-24,-10]],pieces=[];
 SPOTS.forEach(([a,x,z],i)=>{const g=W.zones[a];if(!g)return;const root=new T.Group();root.position.set(x,0,z);root.scale.setScalar(1.7);g.add(root);
-const fl=new T.Group();fl.position.y=2.6;root.add(fl);const body=G.lineset(hx(i/N,(i+1)/N,(i+.5)/N,1,16),INK,1);fl.add(body);
-const ghost=G.lineset(hx(0,1,(i+.5)/N,1,70),INK,.12);fl.add(ghost);
-root.add(ring(1.8,.06,.9),ring(1.1,.06,.6));root.add(G.lineset([0,.1,0,0,2.1,0,0,3.2,0,0,6,0],INK,.45));
+const fl=new T.Group();fl.position.y=2.6;root.add(fl);const body=G.lineset(hx(i/N,(i+1)/N,(i+.5)/N,1,36,6),INK,1);fl.add(body);
+const ghost=null;
+root.add(ring(1.2,.06,.35));
 let lock=null;if(i===N-1){lock=new T.Group();const b=G.box(1.3,1,.6,INK,1,0xf4f4f4);b.position.y=-.1;lock.add(b);const q=[];for(let k=0;k<12;k++){const u=k/12*Math.PI,v=(k+1)/12*Math.PI;q.push(Math.cos(u)*.42,.4+Math.sin(u)*.5,0,Math.cos(v)*.42,.4+Math.sin(v)*.5,0)}lock.add(G.lineset(q,INK,1));fl.add(lock);body.material.opacity=.3}
 const p={i,a,x,z,root,fl,body,ghost,lock,open:i<N-1};pieces.push(p);if(got[i])root.visible=false});
 // ---- themed look: helix for the default character, a character-specific object for every other theme
@@ -27,7 +27,7 @@ g.visible=false;return g};
 const setOp=(g,o)=>g.traverse(n=>{if((n.isLine||n.isLineSegments)&&n.material){n.material.transparent=true;n.material.opacity=o}});
 const ALTS=['pubg','maple','lineage','marble'];
 pieces.forEach(p=>{p.alts={};ALTS.forEach(k=>{const a=alt(k);p.fl.add(a);p.alts[k]=a})});
-function look(){const k=G.theme||'spider';pieces.forEach(p=>{const he=k==='spider'||!p.alts[k];p.body.visible=he;p.ghost.visible=he;for(const n in p.alts)p.alts[n].visible=n===k})}
+function look(){const k=G.theme||'spider';pieces.forEach(p=>{const he=k==='spider'||!p.alts[k];p.body.visible=he;if(p.ghost)p.ghost.visible=he;for(const n in p.alts)p.alts[n].visible=n===k})}
 G.on('theme',look);
 // ---- effects registry (world-space, removed when the area changes)
 const fxs=[],add=(f,...o)=>{o.forEach(x=>G.scene.add(x));fxs.push({f,o})},drop=e=>e.o.forEach(o=>{G.scene.remove(o);o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose()})});
