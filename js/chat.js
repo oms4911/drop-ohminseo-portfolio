@@ -14,9 +14,14 @@ if(m('경력','이력','history','경험','학교','대학','학력'))return'202
 if(m('게임','game','neon','디아블로','diablo'))return'디아블로(Diablo)는 게임 플레이 영상에 음악을 입힌 작업이에요. 음악은 Logic Pro X로 직접 만들었고, FX와 Ambient는 Splice를 통해 직접 작업했어요. GAME 모드에서 믹서로 레이어를 조절해 볼 수 있어요.';
 if(m('영상','video','목업','mock','프롬프트','prompt'))return'영상 프로젝트는 콘셉트, 편집 리듬, 사운드 타이밍을 하나로 잇고, 프롬프트는 DEFINE → GENERATE → EDIT 순서로 다듬습니다.';
 if(m('신디','rnd','사운드','sound','synth','루프','loop'))return'CREATIVE 모드에서는 버튼 하나로 랜덤 4마디 루프를 만들고, 드럼·베이스·신스·Ambient를 믹서로 조절할 수 있어요. 마음에 드는 루프는 Suno 프롬프트로도 이어집니다.';
-return'작업, 이력, 사용 툴, 연락처에 대해 물어보세요. 더 자세한 상담은 oms4911@gmail.com 으로 부탁드려요.'};
+return''};
+const DEF='작업, 이력, 사용 툴, 연락처에 대해 물어보세요. 더 자세한 상담은 oms4911@gmail.com 으로 부탁드려요.';
+// Claude API through the Cloudflare Worker relay (the key lives only in the Worker). Leave empty to use registered answers only.
+const CHAT_API='';
 const CT='\n\n더 자세한 내용은 이메일(oms4911@gmail.com), 인스타그램(@dh._.alstj), 카카오톡(dhalstj._.)으로 직접 문의해 주세요.',tail=a=>a.includes('oms4911')?a:a+CT;
-async function ask(q){try{const s=window.claude&&await window.claude.use('sample');if(s){const inp=hist.slice(-8).map((m,i,a)=>({role:m.r,content:(i===0?CTX+'\n\n방문자 대화:\n':'')+m.c}));if(inp[0].role!=='user')inp.shift();const r=await s(inp,{cache:false,modelTier:'quick'});if(r&&r.text)return tail(r.text.trim())}}catch(e){}return tail(local(q))}
+async function ask(q){const l=local(q);if(l)return tail(l);const msgs=hist.slice(-8).map(m=>({role:m.r,content:m.c}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+if(CHAT_API){try{const c=new AbortController(),to=setTimeout(()=>c.abort(),20000);const r=await fetch(CHAT_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:msgs}),signal:c.signal});clearTimeout(to);if(r.ok){const j=await r.json();if(j&&j.text)return tail(j.text.trim())}}catch(e){}}
+try{const s=window.claude&&await window.claude.use('sample');if(s){const inp=msgs.map((m,i)=>({role:m.role,content:(i===0?CTX+'\n\n방문자 대화:\n':'')+m.content}));const r=await s(inp,{cache:false,modelTier:'quick'});if(r&&r.text)return tail(r.text.trim())}}catch(e){}return tail(DEF)}
 $('cform').onsubmit=async e=>{e.preventDefault();const q=cin.value.trim();if(!q||busy)return;cin.value='';add(q,true);hist.push({r:'user',c:q});busy=true;const w=add('…');w.style.color='var(--dim)';const a=await ask(q);w.textContent=a;w.style.color='';hist.push({r:'assistant',c:a});busy=false;A.sfx('blip');log.scrollTop=log.scrollHeight};
 G.openChat=()=>{if(open){cin.focus();return}open=true;bub.hidden=false;if(!log.children.length)add('안녕하세요! 작업을 보고 궁금한 점이 있으시면 무엇이든 물어보세요.');A.sfx('blip');place();setTimeout(()=>cin.focus({preventScroll:true}),50)};
 G.closeChat=()=>{open=false;bub.hidden=true;cin.blur()};$('bx').onclick=G.closeChat;$('bChat').onclick=()=>{if(G.started)open?G.closeChat():G.openChat()};
