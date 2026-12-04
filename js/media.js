@@ -23,7 +23,7 @@ for(const id in sets){const s=sets[id];[s.v,...s.a].forEach(e=>e.addEventListene
 const leave=a=>{for(const k in sets){const o=sets[k];if(o.on&&o.zi!==a)stop(o)}};G.on('travel',a=>leave(a));G.on('mode',()=>leave(G.ch.area));
 // 2D controls
 document.querySelectorAll('.vslot').forEach(el=>{const s=sets[el.dataset.vslot];el.innerHTML=`<canvas class="screen" data-art width="1280" height="720" hidden></canvas><div class="vph mono" data-vph>NO VIDEO · 아래 FILM + 버튼으로 영상을 넣으세요</div><div class="mctl"><button class="btn" data-mplay>▶ PLAY</button><button class="btn" data-mfull aria-label="전체 화면">⛶</button><input type="range" id="mseek-${s.id}" data-mseek min="0" max="1000" value="0" aria-label="재생 위치"><span class="mono" data-mtime>00:00</span></div>
-<div class="mpick"><button data-mk="video">영상 +</button>${s.labs.map((n,i)=>`<button data-mk="${i}">${n} +</button>`).join('')}</div><p class="mono" data-mnote></p>`;el.prepend(s.v);if(s.title)s.art=el.querySelector('[data-art]')});
+<p class="mono" data-mnote></p>`;el.prepend(s.v);if(s.title)s.art=el.querySelector('[data-art]')});
 {const b=document.querySelector('[data-logicbox]');if(b)b.prepend(sets.game.lg)}
 const dc=document.createElement('canvas');dc.width=SW;dc.height=SH;const dx=dc.getContext('2d');
 function demoDraw(t){dx.fillStyle='#000';dx.fillRect(0,0,SW,SH);const b=A.pulse?(A.pulse[0]||0):0;dx.fillStyle='#fff';for(let i=0;i<6;i++){const r=6+i*5+b*8,x=SW/2+Math.cos(t*.7+i)*SW*.28,y=SH/2+Math.sin(t*.9+i*1.3)*SH*.25;dx.globalAlpha=.9-i*.1;dx.beginPath();dx.arc(x,y,r,0,6.3);dx.fill()}dx.globalAlpha=1;for(let i=0;i<12;i++){const h=(Math.sin(t*3+i)*.5+.5)*SH*.35*(.4+(A.pulse?A.pulse[i%4]||0:0));dx.fillRect(i*8+2,SH-h,5,h)}c2.drawImage(dc,0,0)}
