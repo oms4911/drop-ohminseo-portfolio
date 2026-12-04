@@ -7,7 +7,7 @@ const M=G.media={sets,has:()=>Object.values(sets).some(s=>s.hasV||s.has.some(Boo
 const any=s=>s.has.some(Boolean),master=s=>s.hasV?s.v:s.a.find((a,i)=>s.has[i]),els=s=>[s.hasV&&s.v,s.lgOk&&s.lg,...s.a.filter((a,i)=>s.has[i])].filter(Boolean);
 function route(s){if(s.routed||!A.ctx)return;s.routed=true;s.an=[];s.buf=new Uint8Array(256);s.a.forEach((a,i)=>{const n=A.ctx.createMediaElementSource(a),an=A.ctx.createAnalyser();an.fftSize=256;n.connect(an);an.connect(A.bus[s.bi[i]]);s.an[i]=an})}
 async function play(s){for(const o of Object.values(sets))if(o!==s&&o.on)stop(o);
-if(!s.hasV&&!any(s)){A.init();try{await A.ctx.resume()}catch(e){}s.demo=true;s.on=true;A.mapDemo=s.id==='game'?[5,5,6,4]:s.bi.slice(0,4);A.mix();A.setLoop(true);G.toast('내 영상이 아직 없어서 데모 영상이 재생됩니다. 왼쪽 FILM · 음원 버튼으로 교체하세요.');upd();return}
+if(!s.hasV&&!any(s)){A.init();try{await A.ctx.resume()}catch(e){}s.demo=true;s.on=true;A.mapDemo=s.id==='game'?[5,5,6,4]:s.bi.slice(0,4);A.mix();A.setLoop(true);G.toast('데모 영상이 재생됩니다.');upd();return}
 s.demo=false;A.init();A.setLoop(false);const L=els(s),m=master(s),t=m.currentTime;s.v.muted=true;L.forEach(e=>{if(e!==m)try{e.currentTime=t}catch(_){}});
 const pr=L.map(e=>e.play().catch(()=>{}));try{await A.ctx.resume()}catch(e){}route(s);await Promise.all(pr);
 L.forEach(e=>{if(e.paused)e.play().catch(()=>{})});
@@ -44,7 +44,6 @@ const play=G.poly(.9,3,C.lime,1,0);play.rotation.x=-Math.PI/2;play.position.y=.3
 const lb=G.text('PLAY',.8,C.lime,1);lb.rotation.x=-Math.PI/2;lb.position.set(0,.08,-11);g.add(lb);
 {const dm=G.slotDims(s.zi,1),vp=new T.Mesh(new T.PlaneGeometry(dm.w,dm.h),new T.MeshBasicMaterial({map:(s.vt=new T.VideoTexture(s.v)),fog:false}));vp.position.set(0,G.screenY||18,-23.9);vp.visible=false;g.add(vp);s.plane=vp;if(s.title&&s.art){s.tex=new T.CanvasTexture(s.art);s.tex.minFilter=T.LinearFilter;const ap=new T.Mesh(new T.PlaneGeometry(dm.w,dm.h),new T.MeshBasicMaterial({map:s.tex,fog:false}));ap.position.set(0,G.screenY||18,-23.9);ap.visible=false;g.add(ap);s.aplane=ap}}
 const p={id:'PLAY',eng:-9,x:O.x,z:-13,y:ZY,r:1.7,g:pg,b,press:0,base:0,icons:[play,pause],fn:()=>M.toggle(id)};s.pad=p;G.anchors.pads.push(p);
-['FILM',...s.labs].forEach((n,k)=>{const z=-9+k*4.6,r=G.rect(9,3.2,C.lime,1);r.rotation.x=-Math.PI/2;r.position.set(-27,.07,z);g.add(r);const t=G.text(n+' +',.8,C.lime,1);t.rotation.x=-Math.PI/2;t.position.set(-27,.08,z);g.add(t);G.inter.push({area:s.zi,x:O.x-27,z,r:2.8,kind:'use',label:(k?n+' 음원':'내 영상')+' 파일 넣기',fn:()=>M.pick(id,k?k-1:'video')})});
 G.inter.push({area:s.zi,x:O.x,z:-13,r:1.7,kind:'pad',id:'PLAY',label:'엉덩방아로 영상 재생·정지',pad:p})
 if(s.lg){const dm=G.slotDims(s.zi,1),w=19,h=w*724/1280,lg=new T.Group();lg.position.set(dm.w/2+2.6+w/2*Math.cos(.38),(G.screenY||18)-dm.h/2+h/2+1.2,-23.2+w/2*Math.sin(.38));lg.rotation.y=-.38;g.add(lg);
 const fr=G.rect(w+.6,h+.6,C.lime,1,false);lg.add(fr);const f2=G.rect(w,h,C.cyan,.6,false);lg.add(f2);const bk=G.panel(w,h,0x0a0a0a);bk.position.z=-.05;lg.add(bk);
