@@ -67,7 +67,7 @@ const bestJnd=()=>S.jnd.length?Math.min(...S.jnd.map(j=>j.t)):null;
 const workoutIds=()=>{const r=G.rng(+today().replace(/-/g,'')),o=[];for(const c of['EQ','DYN','SPC']){const p=GAMES.filter(g=>g.cat===c&&!g.adaptive);o.push(p[r()*p.length|0].id)}const rest=GAMES.filter(g=>!g.adaptive&&!o.includes(g.id));o.push(rest[r()*rest.length|0].id);return o};
 G.trainStats=()=>({level:level(),xp:S.xp,streak:streak(),rounds:S.rounds,today:S.days.includes(today()),cats:CATS.map(([c,n])=>[n,catPct(c)])});
 // ---------- audio engine ----------
-const MS={strings:['../media/air-in-g-mix.mp3',1],ambient:['../media/game-music.mp3',3]},SRCN={strings:'STRINGS · AIR IN G',ambient:'DARK AMBIENT',noise:'PINK NOISE',drums:'DRUMS'};
+const MS={strings:['media/air-in-g-mix.mp3',1],ambient:['media/game-music.mp3',3]},SRCN={strings:'STRINGS · AIR IN G',ambient:'DARK AMBIENT',noise:'PINK NOISE',drums:'DRUMS'};
 let anIn=null,lvIn=-60,els={},ac=null,inp,out,ana,gA,gB,tA,tB,mA,mB,bufNode=null,srcG=null,src='strings',playing=false,listen='B',N=[],R=null,vol=.8,matchOn=false,bufs={};
 // K-weighting (ITU-R BS.1770-4): high shelf +4 dB @ 1681 Hz, high-pass 38 Hz, both ahead of the loudness meter
 const kw=(ac,node)=>{const s=bq(ac,'highshelf',1681.97,3.9998,null),h=bq(ac,'highpass',38.135,null,.5003);node.connect(s);s.connect(h);return h};

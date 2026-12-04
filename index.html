@@ -105,6 +105,50 @@ body.v2d #touch,body.v2d #map,body.v2d #joy,body.v2d #acts{display:none!importan
 @media (prefers-reduced-motion:reduce){#intro,#dropper{transition:none;animation:none}}
 a.ig{color:inherit;text-decoration:underline;text-underline-offset:4px}
 .lgbox video.lg{display:block;width:100%;aspect-ratio:1280/724;background:#0a0a0a;border:1px solid var(--ink)}.lgbox .lgnote{margin:8px 0 0;color:var(--dim)}
+
+/* TRAINING · EAR GYM */
+.tr-top{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin:0 0 22px}
+.tr-today{display:flex;flex-direction:column;gap:10px}.tr-today>b{font:700 clamp(20px,3.4vw,26px) var(--fd);letter-spacing:.04em}
+.tr-wl{list-style:none;margin:2px 0;padding:0;display:grid;gap:6px;counter-reset:w}.tr-wl li{display:grid;grid-template-columns:22px 34px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);padding:6px 10px;counter-increment:w}
+.tr-wl li::before{content:"0" counter(w);font:600 11px var(--fm)}.tr-wl span{font:700 14px var(--fd);letter-spacing:.06em}.tr-wl i{font-style:normal;color:var(--dim)}
+.tr-go{align-self:flex-start;background:#000;color:#fff}.tr-go:hover{background:#333}.tr-note{margin:0;font-size:12px;color:var(--dim)}
+.tr-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.tr-kpi div{border:1px solid var(--ink);padding:8px 10px}.tr-kpi b{display:block;font:700 28px/1.1 var(--fd);font-variant-numeric:tabular-nums}.tr-kpi small{font:600 12px var(--fb);margin-left:2px}
+.bar{height:8px;border:1px solid var(--ink);background:#fff;position:relative}.bar i{position:absolute;inset:0 auto 0 0;background:#000}
+.tr-xp{margin:0 0 16px;display:grid;gap:6px}.tr-sk{display:grid;grid-template-columns:118px 1fr 42px;gap:10px;align-items:center;margin:0 0 8px}.tr-sk output{font:600 12px var(--fm);text-align:right}
+.tr-h{margin:6px 0 12px!important}
+.tr-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 24px}
+.tr-badge{border:1px dashed var(--line);padding:10px;display:grid;gap:2px;color:#9a9a9a}.tr-badge b{font:700 13px var(--fd);letter-spacing:.08em}.tr-badge span{font:500 11px var(--fm)}
+.tr-badge.on{border:2px solid #000;color:#000;background:rgba(0,0,0,.05)}
+.tr-games{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin:0 0 20px}
+.tr-card{display:grid;grid-template-columns:52px 1fr;gap:4px 12px;align-items:start}.tr-card>div{min-width:0}.tr-card b{display:block;font:700 17px var(--fd);letter-spacing:.06em}.tr-card p{margin:4px 0;font-size:13px}
+.tr-card .tr-best{font:600 11px var(--fm);color:var(--dim)}.tr-card .btn{grid-column:2;justify-self:start;margin-top:4px}
+.tr-gh{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin:2px 0 14px}.tr-gt b{display:block;font:700 clamp(20px,4vw,30px) var(--fd);letter-spacing:.04em}.tr-gt i{font-style:normal}
+.tr-sc{display:flex;gap:8px}.tr-sc div{border:1px solid var(--ink);padding:4px 12px;text-align:center}.tr-sc b{display:block;font:700 20px var(--fd);font-variant-numeric:tabular-nums}
+.tr-stage{display:grid;gap:14px}.tr-q{margin:0;font:700 clamp(17px,2.6vw,21px) var(--fb)}
+.tr-rta{width:100%;height:clamp(120px,22vw,190px);display:block;border:1px solid var(--ink);background:#0b0b0b}
+.tr-tp{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.tr-play{height:46px;padding:0 20px;font:700 13px var(--fm);letter-spacing:.1em;border:2px solid #000;background:#000;color:#fff}
+.tr-ab{margin:0}.tr-ab button{min-width:86px;height:42px;font:700 16px var(--fd)}.tr-ab button small{font:600 10px var(--fm);margin-left:4px}.tr-ab button[aria-pressed=true]{background:#000;color:#fff}
+.tr-src,.tr-vol{display:flex;align-items:center;gap:8px}.tr-src select{font:600 12px var(--fm);height:36px;border:1px solid #000;background:#fff;color:#000;padding:0 8px}.tr-vol input{width:110px}
+.tr-opts{display:grid;gap:8px;grid-template-columns:repeat(var(--n,4),1fr)}@media (max-width:640px){.tr-opts{grid-template-columns:repeat(var(--m,3),1fr)}}
+.tr-opts button{min-height:50px;font:700 14px var(--fm);letter-spacing:.04em;border:2px solid #000;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px}
+.tr-opts button i{font:600 10px var(--fm);font-style:normal;color:var(--dim)}.tr-opts button:hover:not(:disabled){background:#000;color:#fff}.tr-opts button:hover:not(:disabled) i{color:#bbb}
+.tr-opts button.right{background:#000;color:#fff}.tr-opts button.right i{color:#bbb}.tr-opts button.wrong{text-decoration:line-through;border-style:dashed;color:#777}.tr-opts button:disabled{cursor:default}
+.tr-fb{min-height:1.6em;font-size:14px}.tr-fb b{background:#000;color:#fff;padding:0 6px;margin-right:4px}.tr-next{justify-self:start;background:#000;color:#fff}.tr-keys{margin:0;color:var(--dim)}
+@media (hover:none){.tr-keys{display:none}}
+.tr-res{display:grid;gap:8px;justify-items:start}.tr-pct{font:700 clamp(56px,12vw,96px)/1 var(--fd)}.tr-res p{margin:0}.tr-up{font-weight:700}
+.tr-sum{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px;min-width:min(100%,320px)}.tr-sum li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0;font:600 13px var(--fm)}
+.tr-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+@media (max-width:640px){.tr-gh{grid-template-columns:auto 1fr}.tr-sc{grid-column:1/-1}}
+
+.crjump{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 18px}.crjump a{font:700 12px var(--fm);letter-spacing:.08em;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:7px 12px}.crjump a:hover{background:#000;color:#fff}
+.crgym{margin-top:34px;padding-top:22px;border-top:2px solid var(--ink);scroll-margin-top:70px}.crgym [data-train]{scroll-margin-top:72px}#cr-loop{scroll-margin-top:70px}
+.tr-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 16px}.tr-head b{font:700 clamp(26px,4.6vw,40px) var(--fd);letter-spacing:.03em}.tr-std{color:var(--dim)}
+.tr-cal{display:grid;grid-template-columns:1fr auto;gap:12px 18px;align-items:center;margin:0 0 16px;border-style:dashed}.tr-cal.ok{border-style:solid}.tr-cal b{display:block;font:700 17px var(--fb);margin:4px 0}.tr-cal p{margin:0;font-size:13px}
+.tr-calb{display:flex;flex-wrap:wrap;gap:8px}@media (max-width:640px){.tr-cal{grid-template-columns:1fr}}
+.bar s{position:absolute;top:-3px;bottom:-3px;border-left:1px solid #000;border-right:1px solid #000;background:repeating-linear-gradient(90deg,transparent 0 2px,rgba(0,0,0,.25) 2px 3px);text-decoration:none}
+.tr-sk{grid-template-columns:118px 1fr 112px}.tr-sk output small{color:var(--dim);font-size:10px}
+.tr-test{border-width:2px}.tr-method{margin:8px 0;padding-left:18px;display:grid;gap:6px;font-size:13px}.tr-method b{margin-right:6px}.tr-ref{color:var(--dim);font-size:11px;line-height:1.6}
+.tr-stat{margin:4px 0 0!important}.tr-lufs{color:var(--dim)}.tr-pct small{font-size:.35em}
 </style>
 <div id="app">
 <canvas id="gl" aria-label="3D 와이어프레임 연못 월드"></canvas>
@@ -128,6 +172,6 @@ a.ig{color:inherit;text-decoration:underline;text-underline-offset:4px}
 <path d="M50 140V230M70 140V230" class="hl"/><circle id="tip" cx="60" cy="304" r="1"/></svg></button><div id="drop"></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/core.js?v=lg2"></script><script src="js/audio.js?v=lg2"></script><script src="js/world.js?v=lg2"></script><script src="js/zones.js?v=lg2"></script><script src="js/gallery.js?v=lg2"></script><script src="js/char.js?v=lg2"></script><script src="js/battle.js?v=lg2"></script><script src="js/themes.js?v=lg2"></script><script src="js/game.js?v=lg2"></script><script src="js/items.js?v=lg2"></script><script src="js/ui.js?v=lg2"></script><script src="js/chat.js?v=lg2"></script><script src="js/media.js?v=lg2"></script><script src="js/meter.js?v=lg2"></script><script src="js/fpv.js?v=lg2"></script><script src="js/under.js?v=lg2"></script><script>if('serviceWorker'in navigator&&window.top===window&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script src="js/core.js?v=g5"></script><script src="js/audio.js?v=g5"></script><script src="js/world.js?v=g5"></script><script src="js/zones.js?v=g5"></script><script src="js/gallery.js?v=g5"></script><script src="js/char.js?v=g5"></script><script src="js/battle.js?v=g5"></script><script src="js/themes.js?v=g5"></script><script src="js/game.js?v=g5"></script><script src="js/items.js?v=g5"></script><script src="js/ui.js?v=g5"></script><script src="js/chat.js?v=g5"></script><script src="js/media.js?v=g5"></script><script src="js/meter.js?v=g5"></script><script src="js/fpv.js?v=g5"></script><script src="js/under.js?v=g5"></script><script src="js/train.js?v=g5"></script>
 
 </body></html>

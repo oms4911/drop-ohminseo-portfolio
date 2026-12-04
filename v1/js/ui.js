@@ -23,11 +23,9 @@ ${['video','show1'].map((id,i)=>`<div class="box wide app" data-vpanel="${id}"${
 <h2 style="margin-top:24px">Prompt Direction · PROMPTER PROJECT</h2>
 <div class="grid"><div class="box"><h2>PROMPT_TO_FRAME / PREVIEW</h2><canvas class="screen" data-scene="frame"></canvas><div class="code" style="margin-top:12px;white-space:pre-wrap"><em>SUBJECT</em>  a lone figure walking through a neon industrial city\n<em>CAMERA</em>   slow dolly in, low angle, anamorphic framing\n<em>LIGHT</em>    cyan practical lights, acid lime reflections, deep shadow</div></div>
 <div class="box"><h2>Prompt Direction</h2><p>단순히 이미지를 생성하는 것이 아니라 장면의 목적과 감정에 맞춰 프롬프트를 구조화하고 반복 개선하는 과정을 프로젝트로 보여줍니다.</p><ol class="steps"><li><b>01 / DEFINE</b>콘셉트, 무드, 카메라 언어 정의</li><li><b>02 / GENERATE</b>이미지·영상 프롬프트 생성 및 변주</li><li><b>03 / EDIT</b>음악, 편집, 색감으로 최종 쇼릴 완성</li></ol></div></div></details>`;
-P[3]=`<div class="apphead"><span class="mono">CREATIVE</span><b>LOOP LAB + EAR GYM</b></div>
-<p class="crjump"><a href="#cr-loop" data-crjump="loop">RANDOM LOOP LAB</a><a href="#cr-gym" data-crjump="gym">EAR GYM · 귀 훈련</a></p><div id="cr-loop"></div>
+P[3]=`<div class="apphead"><span class="mono">CREATIVE</span><b>RANDOM LOOP LAB</b></div>
 <div class="grid"><div class="box"><h2>Random 4-Bar Loop</h2><div class="pads"><button class="rnd" data-loopnew>NEW LOOP · 랜덤 4마디</button><button class="rnd sub" data-suno>SUNO · 프롬프트 복사</button></div><div class="code loopout" style="margin-top:12px;white-space:pre-wrap">NEW LOOP 을 눌러 4마디 루프를 만드세요.</div></div>
-<div class="box"><h2>Sound Mixer · DRUM BASS SYNTH AMBIENT</h2>${mixer()}</div></div>
-<section class="crgym" id="cr-gym" aria-label="EAR GYM 귀 훈련"><div data-train></div></section>`;
+<div class="box"><h2>Sound Mixer · DRUM BASS SYNTH AMBIENT</h2>${mixer()}</div></div>`;
 P[4]=`<div class="apphead"><span class="mono">CONTACT</span><b>READY TO CONNECT</b></div>
 <div class="grid"><div class="box contact"><div class="row"><span class="mono">Social · Instagram</span><a class="ig" href="https://www.instagram.com/dh._.alstj/" target="_blank" rel="noopener"><b>@dh._.alstj ↗</b></a></div><div class="row"><span class="mono">Messenger · KakaoTalk</span><b>ID: dhalstj._.</b></div><div class="row"><span class="mono">Email · Official Mail</span><a class="ig" href="mailto:oms4911@gmail.com"><b>oms4911@gmail.com ↗</b></a></div><div class="row"><span class="mono">Document · Resume CV</span><button class="btn" data-toast="이력서 PDF는 아직 연결되지 않았습니다.">DOWNLOAD_PDF</button></div></div>
 <div class="box"><h2>AI Agent · <span style="color:var(--lime)">ONLINE</span></h2><p>안녕하세요, 작업을 보고 궁금한 점이 있으시면 무엇이든 물어보세요. AI 챗봇은 나의 작업 데이터를 바탕으로 부재 중에도 프로젝트 상담과 이력 정보를 답변합니다.</p><button class="btn" id="openChat2">CHAT 열기</button></div></div>`;

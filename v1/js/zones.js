@@ -52,9 +52,7 @@ G.on('loop',c=>{G.setText(a1,'SEED '+c.seed.toString(16).toUpperCase().padStart(
 {const pg=new T.Group();pg.position.set(-14,0,5);g.add(pg);const b=G.box(5,.3,5,C.lime,1);b.position.y=.15;pg.add(b);flat(g,'NEW LOOP',.9,-14,8.6);
 const p={id:'LOOP',eng:-9,x:O.x-14,z:5,y:ZY,r:2.6,g:pg,b,press:0,base:0,fn:()=>A.newLoop()};G.anchors.pads.push(p);G.inter.push({area:3,x:p.x,z:5,r:2.6,kind:'pad',id:'LOOP',label:'엉덩방아로 랜덤 4마디 루프 만들기',pad:p});
 const sb=G.rect(8,3.2,C.lime,1);sb.rotation.x=-Math.PI/2;sb.position.set(-14,.07,-4);g.add(sb);flat(g,'SUNO',1.1,-14,-4);use(3,-14,-4,3,'SUNO 프롬프트 복사하고 열기',()=>G.suno())}
-flat(g,'SIT ON A PAD + SPACE',.6,0,6.4,C.cyan);
-{const pd=(z,t1,t2,label,fn)=>{const sb=G.rect(9,3.2,C.lime,1);sb.rotation.x=-Math.PI/2;sb.position.set(3,.07,z);g.add(sb);flat(g,t1,1,3,z);flat(g,t2,.55,3,z+2.2,C.cyan);use(3,3,z,3,label,fn)};
-pd(-4,'EAR GYM','SPACE = OPEN','EAR GYM 귀 훈련 열기',()=>G.trainOpen&&G.trainOpen());pd(-11,'WORKOUT','SPACE = START','오늘의 귀 훈련 워크아웃 시작',()=>G.trainOpen&&G.trainOpen('workout'))}}
+flat(g,'SIT ON A PAD + SPACE',.6,0,6.4,C.cyan)}
 // 4 CONTACT: everything lives on the big screen
 info(Z[4],[['READY TO CONNECT_',2,-18.5,19.5],['INSTAGRAM',1.1,-18.5,14,C.cyan],['DH._.ALSTJ',1.6,-18.5,11.8],['KAKAOTALK',1.1,-18.5,7.8,C.cyan],['ID: DHALSTJ._.',1.6,-18.5,5.6],['EMAIL',1.1,3,14,C.cyan],['OMS4911 AT',1.6,3,11.8],['GMAIL.COM',1.6,3,9.4],['AI AGENT',1.1,3,6.4,C.cyan],['DOUBLE CLICK AVATAR',.95,3,4.4]]);
 {const g=Z[4],sb=G.rect(11,3.6,C.lime,1);sb.rotation.x=-Math.PI/2;sb.position.set(-14,.07,-4);g.add(sb);flat(g,'INSTAGRAM',1.1,-14,-4);flat(g,'SPACE = OPEN',.6,-14,-1.6,C.cyan);use(4,-14,-4,3.2,'인스타그램 열기',()=>G.openLink('https://www.instagram.com/dh._.alstj/'))}

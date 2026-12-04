@@ -83,7 +83,7 @@ const ROOMS=[
 {scr:'profile',pads:[['2D PAGE',()=>G.setView('2d')],['AI CHAT',()=>G.openChat&&G.openChat()]],faders:[]},
 {scr:'game',pads:[['PLAY',()=>G.media.toggle('game'),()=>SETS().game&&SETS().game.on?'PAUSE':'PLAY'],['2D PAGE',()=>G.setView('2d')]],faders:[4,5,6]},
 {scr:'mock',pads:[['PLAY',()=>G.media.toggle('video'),()=>SETS().video&&SETS().video.on?'PAUSE':'PLAY'],['2D PAGE',()=>G.setView('2d')]],faders:[7,8,9,10]},
-{scr:'loop',pads:[['NEW LOOP',()=>A.newLoop()],['SUNO',()=>G.suno&&G.suno()],['STOP',()=>A.setLoop(false)]],faders:[0,1,2,3]},
+{scr:'loop',pads:[['NEW LOOP',()=>A.newLoop()],['SUNO',()=>G.suno&&G.suno()],['STOP',()=>A.setLoop(false)],['EAR GYM',()=>G.trainOpen&&G.trainOpen()]],faders:[0,1,2,3]},
 {scr:'contact',pads:[['INSTAGRAM',()=>G.openLink('https://www.instagram.com/dh._.alstj/')],['EMAIL',()=>G.openLink('mailto:oms4911@gmail.com')],['AI CHAT',()=>G.openChat&&G.openChat()]],faders:[]}];
 const SHORT=['DRM','BASS','SYN','AMB','AMB','MUS','FX','VN1','VN2','VLA','VC'];
 const RM=[];
