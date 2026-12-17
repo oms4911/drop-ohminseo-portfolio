@@ -35,7 +35,7 @@ const sp=[];let f=null;for(let i=0;i<=60;i++){const u=i/60,a=u*6.2832*3,rr=.15+u
 const dent=G.poly(1.2,24,C.lime,.5);dent.rotation.x=-Math.PI/2;dent.position.y=.08;dent.userData.o0=.5;mk.add(dent);mkM.push(dent)}
 let mkT=-1;const mkOp=k=>mkM.forEach(l=>l.material.opacity=l.userData.o0*k);
 // ---------- flight plan ----------
-const GRAB=[OF+LX-3.3,LZ],PULL=[OF+LX-7.8,LZ],LAND=[OT-14,LZ],TF=2.15,APEX=30,BURY=.95,SPIN=26,PITCH_STUCK=-1.05;
+const GRAB=[OF+LX-3.3,LZ],PULL=[OF+LX-7.8,LZ],LAND=[OT-14,LZ],TF=2.15,APEX=30,BURY=1.15,SPIN=26,PITCH_STUCK=-1.05;
 const qa=new T.Quaternion(),qb=new T.Quaternion(),X=new T.Vector3(1,0,0),Z=new T.Vector3(0,0,1);
 const S={t:0,from:null,roll:0,pitch:0,yaw:0};
 const rq=(pitch,roll)=>{qa.setFromAxisAngle(X,roll);qb.setFromAxisAngle(Z,pitch);return qb.clone().multiply(qa)};
@@ -55,7 +55,7 @@ const vy=(y1-y0)+4*APEX*(1-2*k),vx=LAND[0]-PULL[0];S.pitch=Math.atan2(vy,vx);S.r
 // band snaps back and wobbles
 const rest=[LX-.5,PH-.5,LZ];for(let i=0;i<3;i++){pv[i]+=((rest[i]-pouch[i])*90-pv[i]*7)*dt;pouch[i]+=pv[i]*dt}drawBand();
 if(k>=1){ch.state='stuck';S.t=0;S.pitch=PITCH_STUCK;ch.area=TO;W.setArea(TO);G.setMode(2,true);G.emit('travel',TO);A.sfx('slam');A.sfx('splash');
-mk.position.set(LAND[0]-OT+.9,0,LAND[1]);mk.rotation.y=Math.random()*6;mk.visible=true;mkT=-1;mkOp(1);W.ripple(p.x+.9,p.z,0x000000,4.2,ZY);setTimeout(()=>W.ripple(p.x+.9,p.z,0x000000,6.5,ZY),140);pouch=rest.slice();pv=[0,0,0];drawBand()}
+mk.position.set(LAND[0]-OT+.35,0,LAND[1]);mk.rotation.y=Math.random()*6;mk.visible=true;mkT=-1;mkOp(1);W.ripple(p.x+.35,p.z,0x000000,4.2,ZY);setTimeout(()=>W.ripple(p.x+.35,p.z,0x000000,6.5,ZY),140);pouch=rest.slice();pv=[0,0,0];drawBand()}
 return{mode:'drill',rq:rq(S.pitch,S.roll),sx:.78,sy:.78,sz:1.4,agit:.25}}
 if(st==='stuck'){p.set(LAND[0],ZY-BURY,LAND[1]);ch.yaw=Math.PI/2;const w=Math.sin(t*7)*.03;return{mode:'drill',rq:rq(PITCH_STUCK+w,S.roll),sx:.82,sy:.82,sz:1.3,agit:.12}}
 if(st==='sfree'){const k=Math.min(1,S.t/.6),e=ease(k);p.set(LAND[0]-1.6*e,ZY-BURY*(1-e)+Math.sin(k*Math.PI)*2.4,LAND[1]);ch.yaw=Math.PI/2;
