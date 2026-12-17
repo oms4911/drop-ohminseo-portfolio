@@ -10,7 +10,9 @@ const FLY={near:{tf:1.8,apex:26,spin:28},far:{tf:3.4,apex:68,spin:48}};
 const qa=new T.Quaternion(),qb=new T.Quaternion(),AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);
 const rq=(pitch,roll)=>{qa.setFromAxisAngle(AX,roll);qb.setFromAxisAngle(AZ,pitch);return qb.clone().multiply(qa)};
 const yawTo=(a,b,k)=>a+((b-a+Math.PI*3)%(Math.PI*2)-Math.PI)*k;
-G.slingStates={sgrab:1,shold:1,sback:1,sdrop:1,sfly:1,stuck:1,sfree:1};G.slingYaw=0;G.slingShake=0;
+G.slingStates={sgrab:1,shold:1,sback:1,sdrop:1,sfly:1,stuck:1,sfree:1,sheli:1};
+// only the original spider spins as a drill; themed characters flail through the air, PUBG rides a helicopter + parachute
+const TM=()=>G.theme!=null,HELI=()=>G.theme==='pubg';G.slingYaw=0;G.slingShake=0;
 let cur=null;const S={t:0,from:null,roll:0,pitch:0,yaw0:0,r0:0,c:0,cb:0,charging:false,x0:0,dest:null,fly:FLY.near};
 // ---- crater marks, one per destination map
 const MK={};function mark(TO){if(MK[TO])return MK[TO];const mk=new T.Group();mk.visible=false;W.zones[TO].add(mk);const mm=[];
@@ -58,6 +60,43 @@ const LS=[
 const maxC=L=>L&&L.far?2:1;G.slingFar=()=>!!(cur&&cur.far);
 G.sling=L=>{if(!L||ch.state!=='walk'||G.view!=='3d')return;cur=L;ch.auto=null;ch.vx=ch.vz=0;ch.state='sgrab';S.t=0;S.c=0;S.charging=false;S.from=ch.pos.clone();S.yaw0=ch.yaw;A.sfx('hang')};
 G.slingFree=()=>{if(ch.state!=='stuck')return;ch.state='sfree';S.t=0;S.r0=((S.roll%6.2832)+6.2832)%6.2832;if(S.r0>Math.PI)S.r0-=6.2832;A.sfx('tab');W.ripple(ch.pos.x,ch.pos.z,0x000000,2.6,ZY);MK[S.dest.TO].t=0};
+// ---- shared arrival (switch map, mode, travel event)
+function arrive(TO){ch.area=TO;W.setArea(TO);G.setMode(TO<5?TO:2,true);G.emit('travel',TO)}
+// ---- PUBG: wireframe helicopter picks the player up, flies over, drops them; parachute down to the map
+const HG=new T.Group();HG.visible=false;G.scene.add(HG);const HB=new T.Group();HG.add(HB);
+{const bx=(w,h,d,x,y,z)=>{const b=G.box(w,h,d,C.lime,1);b.position.set(x,y,z);HB.add(b);return b};
+bx(4.6,2.2,2.4,0,0,0);bx(1.6,1.5,2.0,2.6,-.2,0);bx(5.2,.5,.5,-4.8,.45,0);bx(.4,1.8,.25,-7.3,1.1,0);
+const q=[];for(const z of[-1.3,1.3])q.push(-2.4,-1.9,z,2.6,-1.9,z, 2.6,-1.9,z,3.2,-1.5,z, -1.2,-1.9,z,-1,-1.1,z, 1.4,-1.9,z,1.2,-1.1,z);
+q.push(0,1.1,0,0,1.7,0);HB.add(G.lineset(q,C.lime,1))}
+const ROT=new T.Group();ROT.position.set(0,1.75,0);HB.add(ROT);ROT.add(G.lineset([-6,0,0,6,0,0,0,0,-6,0,0,6],C.lime,1));
+const TR=new T.Group();TR.position.set(-7.3,1.4,.2);HB.add(TR);TR.add(G.lineset([0,-1.1,0,0,1.1,0,-1.1,0,0,1.1,0,0],C.lime,1));
+const ROPE=new Float32Array(6),rg=new T.BufferGeometry();rg.setAttribute('position',new T.BufferAttribute(ROPE,3));const rope=new T.LineSegments(rg,G.mat(C.cyan,1));rope.frustumCulled=false;rope.visible=false;G.scene.add(rope);
+const CHUTE=new T.Group();CHUTE.visible=false;G.scene.add(CHUTE);const CAN=new T.Group();CHUTE.add(CAN);
+{const q=[],N=12,RAD=3.2,TOP=4.6;for(let i=0;i<N;i++){const a=i/N*6.2832,b=(i+1)/N*6.2832;for(let k=0;k<6;k++){const u0=k/6,u1=(k+1)/6,y0=TOP+Math.cos(u0*Math.PI/2)*1.4,y1=TOP+Math.cos(u1*Math.PI/2)*1.4,r0=Math.sin(u0*Math.PI/2)*RAD,r1=Math.sin(u1*Math.PI/2)*RAD;q.push(Math.cos(a)*r0,y0,Math.sin(a)*r0,Math.cos(a)*r1,y1,Math.sin(a)*r1)}
+q.push(Math.cos(a)*RAD,TOP,Math.sin(a)*RAD,Math.cos(b)*RAD,TOP,Math.sin(b)*RAD);if(i%2===0)q.push(Math.cos(a)*RAD,TOP,Math.sin(a)*RAD,0,1.5,0)}
+CAN.add(G.lineset(q,C.lime,1))}
+const setOp=(g,k)=>g.traverse(o=>{if(o.material){o.material.transparent=true;o.material.opacity=k}});
+function heliStep(dt,t,L){const p=ch.pos,D=S.dest,sd=L.side,far=D.via!=null,x0=S.x0,xL=D.land[0],T1=.9,T2=T1+.7,T3=T2+(far?3:1.8),T4=T3+.45,T5=T4+2.1,T_=S.t,hang=4.2;
+ROT.rotation.y+=dt*28;TR.rotation.z+=dt*34;HG.visible=true;ch.yaw=L.yaw;
+for(let i=0;i<3;i++){L.pv[i]+=((L.rest[i]-L.pouch[i])*90-L.pv[i]*7)*dt;L.pouch[i]+=L.pv[i]*dt}L.draw();
+let hx,hy,tilt=0;
+if(T_<T1){const e=ease(T_/T1);hx=x0-sd*26*(1-e);hy=ZY+20-11*e;tilt=.25*(1-e);setOp(HG,Math.min(1,T_/.3))}
+else if(T_<T2){hx=x0;hy=ZY+9+Math.sin(t*3)*.15}
+else if(T_<T3){const k=(T_-T2)/(T3-T2),e=ease(k);hx=x0+(xL-x0)*e;hy=ZY+9+(far?9:6)*Math.sin(k*Math.PI)+3*e;tilt=.22*Math.sin(k*Math.PI)}
+else{const k=T_-T3;hx=xL+sd*k*14;hy=ZY+12+k*4;tilt=.3;setOp(HG,Math.max(0,1-k/1.6))}
+HG.position.set(hx,hy,LZ);HG.rotation.y=sd>0?0:Math.PI;HB.rotation.z=-tilt;// nose dips toward the flight direction
+let mode='idle',agit=0;
+if(T_<T1){mode='idle'}
+else if(T_<T2){const e=ease((T_-T1)/(T2-T1));if(S.hx0==null){S.hx0=p.x;S.hy0=p.y}p.set(S.hx0+(hx-S.hx0)*e,S.hy0+(hy-hang-S.hy0)*e,LZ);mode='held';agit=.2}
+else if(T_<T3){p.set(hx+Math.sin(t*2.2)*.25,hy-hang,LZ)}
+else if(T_<T4){if(!S.drop){S.drop=1;S.dy=hy-hang;S.dx=hx;A.sfx('tab')}const k=(T_-T3)/(T4-T3);p.set(S.dx,S.dy-3*k*k,LZ);mode='held';agit=.6}
+else{if(!S.open){S.open=1;S.oy=p.y;A.sfx('hang');CHUTE.visible=true}const k=Math.min(1,(T_-T4)/(T5-T4)),sw=Math.sin((T_-T4)*2.4)*.6;p.set(S.dx+(xL-S.dx)*ease(k)+sw*(1-k),S.oy+(ZY-S.oy)*k,LZ);
+const o=Math.min(1,(T_-T4)/.35);CAN.scale.set(.2+.8*o,.4+.6*o,.2+.8*o);CHUTE.position.set(p.x,p.y,p.z);CHUTE.rotation.z=-sw*.08;setOp(CHUTE,1);
+if(k>=1){S.drop=S.open=0;S.hx0=null;ch.state='walk';ch.vx=ch.vz=0;p.y=ZY;arrive(D.TO);A.sfx('splash');W.ripple(p.x,p.z,0x000000,3,ZY);S.cfade=1;HG.visible=false;rope.visible=false;L.pouch=L.rest.slice();L.pv=[0,0,0];L.draw();return{mode:'idle',sx:1,sy:1,sz:1}}}
+rope.visible=T_>=T1&&T_<T3;if(rope.visible){ROPE.set([hx,hy-1.2,LZ,p.x,p.y+2.2,LZ]);rg.attributes.position.needsUpdate=true}
+return{mode,sx:1,sy:1,sz:1,agit}}
+// canopy collapses after landing
+G.ticks.push(dt=>{if(S.cfade>0){S.cfade=Math.max(0,S.cfade-dt*1.4);CAN.scale.y=.2+.8*S.cfade;CHUTE.position.y-=dt*1.2;setOp(CHUTE,S.cfade);if(!S.cfade)CHUTE.visible=false}});
 G.slingStep=(dt,t)=>{const p=ch.pos,st=ch.state,L=cur;S.t+=dt;if(!L){ch.state='walk';return{mode:'idle',sx:1,sy:1,sz:1}}const sd=L.side;
 if(st==='sgrab'){const k=Math.min(1,S.t/.35),e=ease(k);p.set(S.from.x+(L.GRAB[0]-S.from.x)*e,ZY+Math.sin(k*Math.PI)*.6,S.from.z+(L.GRAB[1]-S.from.z)*e);ch.yaw=yawTo(S.yaw0,L.yaw,e);
 if(k>=1){ch.state='shold';S.t=0;A.sfx('hang');W.ripple(p.x,p.z,0x000000,1.6,ZY)}return{mode:'grip',grips:L.GR,sx:1,sy:1,sz:1,agit:.1}}
@@ -80,17 +119,19 @@ if(st==='sfly'){const D=S.dest,F=S.fly,k=Math.min(1,S.t/F.tf),x=S.x0+(D.land[0]-
 const vy=(y1-y0)+4*F.apex*(1-2*k),vx=Math.abs(D.land[0]-S.x0);S.pitch=Math.atan2(vy,vx);S.roll+=dt*F.spin*(1-.25*k);
 if(D.via!=null&&Math.random()<dt*14)W.ripple(x,LZ,0x000000,1.2+Math.random()*1.5,ZY);// overdrive: ripples race along the ground below
 for(let i=0;i<3;i++){L.pv[i]+=((L.rest[i]-L.pouch[i])*90-L.pv[i]*7)*dt;L.pouch[i]+=L.pv[i]*dt}L.draw();
-if(k>=1){const TO=D.TO,M=MK[TO];ch.state='stuck';S.t=0;ch.area=TO;W.setArea(TO);G.setMode(TO<5?TO:2,true);G.emit('travel',TO);A.sfx('slam');A.sfx('splash');
+if(k>=1){const TO=D.TO,M=MK[TO];ch.state='stuck';S.t=0;arrive(TO);A.sfx('slam');A.sfx('splash');
 const mx=D.land[0]+sd*.35,big=D.via!=null?1.45:1;M.g.position.set(mx-G.O(TO).x,0,LZ);M.g.scale.setScalar(big);M.g.rotation.y=Math.random()*6;M.g.visible=true;M.t=-1;M.op(1);
 W.ripple(mx,LZ,0x000000,4.2*big,ZY);setTimeout(()=>W.ripple(mx,LZ,0x000000,6.5*big,ZY),140);if(big>1){setTimeout(()=>W.ripple(mx,LZ,0x000000,10,ZY),300);G.slingShake=1.6}L.pouch=L.rest.slice();L.pv=[0,0,0];L.draw()}
+if(TM())return{mode:'held',sx:1,sy:1,sz:1,agit:D.via!=null?.9:.7};
 return{mode:'drill',rq:rq(sd*S.pitch,S.roll),sx:D.via!=null?.7:.78,sy:D.via!=null?.7:.78,sz:D.via!=null?1.6:1.4,agit:D.via!=null?.45:.25}}
-if(st==='stuck'){const D=S.dest;p.set(D.land[0],ZY-BURY,LZ);ch.yaw=L.yaw;const w=Math.sin(t*7)*.03;return{mode:'drill',rq:rq(sd*(PITCH_STUCK+w),S.roll),sx:.82,sy:.82,sz:1.3,agit:.12}}
-if(st==='sfree'){const D=S.dest,k=Math.min(1,S.t/.6),e=ease(k);p.set(D.land[0]-sd*1.6*e,ZY-BURY*(1-e)+Math.sin(k*Math.PI)*2.4,LZ);ch.yaw=L.yaw;
+if(st==='stuck'){const D=S.dest;if(TM()){p.set(D.land[0],ZY-1.05,LZ);ch.yaw=L.yaw;return{mode:'held',sx:1,sy:1,sz:1,agit:.5}}p.set(D.land[0],ZY-BURY,LZ);ch.yaw=L.yaw;const w=Math.sin(t*7)*.03;return{mode:'drill',rq:rq(sd*(PITCH_STUCK+w),S.roll),sx:.82,sy:.82,sz:1.3,agit:.12}}
+if(st==='sfree'){const D=S.dest,k=Math.min(1,S.t/.6),e=ease(k),BY=TM()?1.05:BURY;p.set(D.land[0]-sd*1.6*e,ZY-BY*(1-e)+Math.sin(k*Math.PI)*2.4,LZ);ch.yaw=L.yaw;
 if(k>=1){ch.state='walk';ch.vx=ch.vz=0;p.y=ZY;A.sfx('splash');W.ripple(p.x,p.z,0x000000,2.4,ZY);return{mode:'idle',sx:1,sy:1,sz:1}}
-return e<.55?{mode:'drill',rq:rq(sd*PITCH_STUCK*(1-e/.55),S.r0*(1-e/.55)),sx:.85,sy:.85,sz:1.25,agit:.4}:{mode:'held',sx:1,sy:1,sz:1,agit:.6}}
+return e<.55&&!TM()?{mode:'drill',rq:rq(sd*PITCH_STUCK*(1-e/.55),S.r0*(1-e/.55)),sx:.85,sy:.85,sz:1.25,agit:.4}:{mode:'held',sx:1,sy:1,sz:1,agit:.6}}
+if(st==='sheli')return heliStep(dt,t,L);
 return{mode:'idle',sx:1,sy:1,sz:1}};
 function release(){if(ch.state!=='shold'||!S.charging)return;S.charging=false;const L=cur,p=ch.pos;
-if(S.c>=TH){const farGo=L.far&&S.c>=TH2;S.dest=farGo?L.far:L.near;S.fly=farGo?FLY.far:FLY.near;ch.state='sfly';S.t=0;S.roll=0;S.x0=p.x;
+if(S.c>=TH){const farGo=L.far&&S.c>=TH2;S.dest=farGo?L.far:L.near;S.fly=farGo?FLY.far:FLY.near;ch.state=HELI()?'sheli':'sfly';S.drop=S.open=0;S.t=0;S.roll=0;S.x0=p.x;
 W.zones[S.dest.TO].visible=true;if(farGo)W.zones[S.dest.via].visible=true;A.sfx('slam');A.sfx('tab');W.ripple(p.x,p.z,0x000000,farGo?5:3,ZY);L.pv=[0,0,0];
 L.lv=-(farGo?9:4)*(S.c>1?1:.4);if(farGo){A.sfx('splash');G.slingShake=1.2}}// the fork springs forward and wobbles back
 else{ch.state='sback';S.t=0;S.cb=S.c;A.sfx('hang');if(S.c>.15)G.toast('게이지가 선을 넘으면 놓아 주세요')}}
@@ -106,7 +147,7 @@ if(gFor!==L){gFor=L;m1.style.left=(TH/mc*100)+'%';m1.firstChild.textContent=L.fa
 const h=G.headScreen();gd.style.left=h.x+'px';gd.style.top=(h.y-(G.slingYaw?96:46))+'px';gf.style.width=(Math.min(1,S.c)/mc*100).toFixed(1)+'%';
 gf2.style.left=(1/mc*100)+'%';gf2.style.width=(Math.max(0,S.c-1)/mc*100).toFixed(1)+'%';gd.classList.toggle('ok',S.c>=TH);gd.classList.toggle('od',S.c>1&&S.charging);gd.classList.toggle('ok2',!!L.far&&S.c>=TH2)});
 // ---- camera swing, fork lean/recoil, cracks, shake, crater fade
-const AIM={sgrab:1,shold:1,sback:1,sfly:1};
+const AIM={sgrab:1,shold:1,sback:1,sfly:1,sheli:1};
 G.ticks.push(dt=>{if(AIM[ch.state]&&cur){G.slingYaw+=(cur.camYaw-G.slingYaw)*Math.min(1,dt*(ch.state==='sfly'?3.2:2.6))}else{G.slingYaw+=(0-G.slingYaw)*Math.min(1,dt*1.8);if(Math.abs(G.slingYaw)<.0005)G.slingYaw=0}
 const od=(cur&&ch.state==='shold')?Math.max(0,S.c-1):0;G.slingShake=Math.max(od*.35*(S.charging?1:0),G.slingShake*Math.pow(.02,dt));if(G.slingShake<.01)G.slingShake=0;
 for(const L of LS){const hold=L===cur&&(ch.state==='shold'||ch.state==='sback');const target=hold?.05*Math.min(1,S.c)+.26*Math.max(0,S.c-1):0;

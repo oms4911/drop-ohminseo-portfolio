@@ -114,7 +114,7 @@ else if(st==='reform'){ch.tK=Math.min(1,ch.tK+dt/.65);const e=ease(ch.tK);ret=ch
 if(fpK>.55){sx*=.001;sy*=.001;sz*=.001}
 G.char.update({x:p.x,y:p.y,z:p.z,yaw:ch.yaw,mode,t,dt,phase:ch.phase,k:ch.k,sx,sy,sz,ret,anchor,agit,snap:false,grips:xp&&xp.grips,rq:xp&&xp.rq});if(fpK>.55)G.char.parts.forEach(m=>m.visible=false);
 // camera
-const asp=G.W/G.H,D=clamp(10.5/(Math.tan(24*Math.PI/180)*asp)*1.2*1.5,30,64),H=D*(ch.area>=0?.62:.52),r=snap||ch.lock||st==='sfly'?1:Math.min(1,dt*((st==='warp'||st==='melt')?9:4));snap=false;
+const asp=G.W/G.H,D=clamp(10.5/(Math.tan(24*Math.PI/180)*asp)*1.2*1.5,30,64),H=D*(ch.area>=0?.62:.52),r=snap||ch.lock||st==='sfly'||st==='sheli'?1:Math.min(1,dt*((st==='warp'||st==='melt')?9:4));snap=false;
 cp.x+=(p.x-cp.x)*r;cp.y+=(p.y-cp.y)*r;cp.z+=(p.z-cp.z)*r;if(G.fp&&m3&&(LK.l||LK.r||LK.u||LK.d)){ch.yaw-=(LK.r-LK.l)*dt*2.2;ch.fpYaw=ch.yaw;fpPitch=clamp(fpPitch+(LK.u-LK.d)*dt*1.3,-1.1,1.1)}
 if(!m3&&document.pointerLockElement===cv)try{document.exitPointerLock()}catch(_){}
 fpK+=((G.fp&&m3&&st!=='drop'?1:0)-fpK)*Math.min(1,dt*4.5);if(fpK<.002)fpK=0;if(fpK>.998)fpK=1;
