@@ -70,7 +70,7 @@ G.on('mixer',e=>{if(G.started&&G.view==='3d'&&e.src&&!G.loop&&!G.isMediaArea(ch.
 let lh='';const hint=$('hint'),mn=n=>`<b>${n}</b>`;
 function setHint(){let h='';const s=ch.state;if((G.uActive&&G.uActive())){h=G.view==='3d'?G.under.hint():'';if(h!==lh){lh=h;hint.innerHTML=h;hint.hidden=!h}return}if(G.view==='3d'&&G.started){
 if(s==='stuck')h=`${mn(coarse?'ACT':'SPACE')} 땅에서 빠져나오기`;
-else if(s==='shold')h=`${mn(coarse?'ACT':'SPACE')} 길게 눌러 당기기 · 게이지 선을 넘기고 놓으면 발사 · ${mn(coarse?'조이스틱':'WASD')} 내려오기`;
+else if(s==='shold')h=`${mn(coarse?'ACT':'SPACE')} 길게 눌러 당기기 · 게이지 선을 넘기고 놓으면 발사${G.slingFar&&G.slingFar()?' · 더 길게 = 두 번째 선':''} · ${mn(coarse?'조이스틱':'WASD')} 내려오기`;
 else if(s==='hang')h=`${mn(G.chName(ch.anchor.i,ch.area))} ${G.fmtDb(G.db[ch.anchor.i])}${G.mute[ch.anchor.i]?' MUTE':''} · ${mn('↑ ↓')} 조절 · ${mn(coarse?'MUTE':'M')} 음소거 · ◀▶ 채널 · ${mn('SPACE')} 내려오기`;
 else if(s==='held')h=FD().length?'페이더 위에 놓으면 올라탑니다':'놓으면 물 위로 떨어집니다';
 else if(s==='walk'&&G.fp&&G.fpTarget)h=`${mn(coarse?'ACT':'클릭 / SPACE')} ${G.fpTarget.label}`;
@@ -120,6 +120,7 @@ if(!m3&&document.pointerLockElement===cv)try{document.exitPointerLock()}catch(_)
 fpK+=((G.fp&&m3&&st!=='drop'?1:0)-fpK)*Math.min(1,dt*4.5);if(fpK<.002)fpK=0;if(fpK>.998)fpK=1;
 const cyw=G.slingYaw||0,csn=Math.sin(cyw),ccs=Math.cos(cyw),OX=D*csn,OZ=D*ccs,L3=new V(cp.x-.2*OX,cp.y+1.8+(ch.area>=0?7:0),cp.z-.2*OZ);
 G.fpK=fpK;if(fpK>0){const e=ease(fpK),fc=G.fpCam?G.fpCam(ch,dt,t,st):{eye:2.1,by:Math.sin(ch.phase*2)*.07*ch.k,bx:0,roll:0,fov:0},fx=Math.sin(ch.yaw),fz=Math.cos(ch.yaw),ex=p.x-fz*fc.bx,ez=p.z+fx*fc.bx,ey=p.y+fc.eye+fc.by,pt=fpPitch+(fc.pitch||0),cq=Math.cos(pt),Lf=new V(ex+fx*cq*10,ey+Math.sin(pt)*10,ez+fz*cq*10);cam.position.set(cp.x+OX+(ex-cp.x-OX)*e,cp.y+H+(ey-cp.y-H)*e,cp.z+OZ+(ez-cp.z-OZ)*e);cam.lookAt(L3.lerp(Lf,e));if(fc.roll)cam.rotateZ(fc.roll*e);G._fva=(fc.fov||0)*e}else{G._fva=0;cam.position.set(cp.x+OX,cp.y+H,cp.z+OZ);cam.lookAt(L3)}
+if(G.slingShake){const k=G.slingShake;cam.position.x+=(Math.random()-.5)*k;cam.position.y+=(Math.random()-.5)*k;cam.position.z+=(Math.random()-.5)*k*.5}
 {const fv=48+22*ease(fpK)+(G._fva||0);if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}}
 {const bf=$('bFP');if(bf){if(bf.hidden===m3)bf.hidden=!m3;const ap=String(G.fp);if(bf.getAttribute('aria-pressed')!==ap)bf.setAttribute('aria-pressed',ap)}}
 W.update(dt,t);G.ticks.forEach(f=>f(dt,t));G.R.render(G.scene,cam);setHint()}
