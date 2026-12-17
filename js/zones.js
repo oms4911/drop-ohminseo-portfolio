@@ -13,9 +13,10 @@ const rim=G.box(440,.7,194,C.lime,1);rim.position.set(0,-.35,73);g.add(rim);
 if(kind===0){const h=2+r()*9,k=G.box(1.5+r()*3,h,1.5+r()*3,C.lime,1);k.position.y=h/2;e.add(k)}else if(kind===1){const R=1+r()*2.4,k=G.edges(new T.DodecahedronGeometry(R,0),C.lime,1,20,0xe4e4e4);k.position.y=R*.6;k.scale.y=.7;e.add(k)}else{for(let q=0;q<3;q++){const h=3+r()*6,k=G.box(.9,h,.9,C.lime,1);k.position.set(q*2.2-2.2,h/2,(r()-.5)*2);e.add(k)}}sc.add(e)}}
 {const hd=i===2?['MOCK UP','AIR IN G  /  MAIN']:i<5?[G.modes[i].id,G.modes[i].sub]:['MOCK UP',SHOWS[i-5][0]+'  /  SUB'];const hy=39;tx(g,hd[0],hd[0].length>8?2.6:3.4,0,hy,-24);tx(g,hd[1],1.1,0,hy-3,-24,C.cyan,.9)}
 
-W.portalRing(g,0,11,.05,2.2);flat(g,'HUB',.9,0,8.2);
+const HZ=[1,2,5,6].includes(i)?25:11;// maps with a centred mixer keep the HUB ring below it
+W.portalRing(g,0,HZ,.05,2.2);flat(g,'HUB',.9,0,HZ-2.8);
 // sub maps (5+) belong to MOCK UP: their exit leads to the hub at the MOCK UP entrance
-G.inter.push({area:i,x:O.x,z:11,r:2.5,kind:'portal',id:'EXIT',label:'허브로 돌아가기',dest:-1,from:i<5?i:2})}
+G.inter.push({area:i,x:O.x,z:HZ,r:2.5,kind:'portal',id:'EXIT',label:'허브로 돌아가기',dest:-1,from:i<5?i:2})}
 const info=(g,rows)=>rows.forEach(([s,h,x,y,col,al])=>tx(g,s,h*1.4,x*1.4,2.25+(y-1.75)*1.4,-24,col===C.cyan?0xbdbdbd:0xffffff,1,al||'left'));
 // 0 PROFILE: everything lives on the big screen
 info(Z[0],[['OH MINSEO  /  202303099',1.5,-19,17.3],['CORE COMPETENCIES',.9,-19,14.6,C.cyan],

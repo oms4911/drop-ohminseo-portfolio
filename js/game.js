@@ -1,7 +1,7 @@
 // Avatar state machine (walk, grab, fader hang, butt-slam, portal melt/warp), input, camera, render loop.
 (()=>{const T=THREE,V=T.Vector3,A=G.audio,W=G.world,cam=G.cam,ch=G.ch={pos:new V(0,0,8),area:-1,vx:0,vz:0,yaw:0,state:'walk',anchor:null,k:0,phase:0,ptr:null,held:null,lastTap:0,rt:0,over:null,leap:null,inter:null,ret:0,vy:0,auto:null,tK:0,slamK:0,hit:false,pend:false,sprint:false};
 const K={up:false,down:false,left:false,right:false},coarse=matchMedia('(pointer:coarse)').matches,$=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=k=>k*k*(3-2*k);
-const bnd=a=>a<0?{x0:-68,x1:68,z0:-68,z1:68}:{x0:G.O(a).x-33,x1:G.O(a).x+33,z0:-20,z1:19};
+const bnd=a=>a<0?{x0:-68,x1:68,z0:-68,z1:68}:{x0:G.O(a).x-33,x1:G.O(a).x+33,z0:-20,z1:29};
 const gnd=()=>W.ground(ch.pos.x,ch.pos.z,ch.area),capPos=f=>new V(f.x,G.ZY+.35,W.capZ(f.i)),hangPos=f=>new V(f.x,G.ZY+.35,W.capZ(f.i));
 const FD=()=>G.faders.filter(f=>f.area===ch.area);let cp=new V(0,0,8),snap=true,time=0,fpK=0,fpPitch=0,lm={x:0,in:false};G.fp=false;const LK={l:0,r:0,u:0,d:0},LKM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'};
 G.keys=K;G.toggleFP=on=>{G.fp=on===undefined?!G.fp:!!on;fpPitch=0;A.sfx('tab');if(!G.fp&&document.pointerLockElement)try{document.exitPointerLock()}catch(_){}G.toast(G.fp?(coarse?'VR 1인칭 · 화면을 드래그해 둘러보기 · 조이스틱 이동':'VR 1인칭 · 화면을 클릭하면 마우스로 둘러보기 · WASD 이동 · ESC 해제'):'3인칭 시점으로 돌아왔어요');G.emit('fp',G.fp)};$('bFP').onclick=()=>{if(G.started&&G.view==='3d')G.toggleFP()};G.fpHooks={startPortal:it=>startPortal(it),leap:f=>{ch.leap={f,from:ch.pos.clone(),t:0};ch.state='leap';A.sfx('tab')}};
@@ -64,7 +64,7 @@ G.dropSpawn=()=>{ch.state='drop';ch.ret=1;ch.pos.set(0,300,8);cp.set(0,300,8);ch
 G.dropRelease=()=>{const p=ch.pos,H=300,T=1.5;p.set(0,H,8);ch.vy=0;ch.dg=2*H/(T*T);ch.lock=true;ch.ret=.9;ch.state='warp';W.streak(true,p.x,p.y-8,p.z)};
 G.dropLand=()=>{const p=ch.pos;ch.state='reform';ch.tK=0;ch.ret=1;W.ripple(p.x,p.z,0x000000,3.6,0);setTimeout(()=>W.ripple(p.x,p.z,0x000000,5.5,0),160);A.sfx('splash')};
 G.start=()=>{G.started=true;G.setView('3d');$('touch').hidden=!coarse;$('map').hidden=false;G.setMode(0,true)};
-G.isMediaArea=a=>(G.uActive&&G.uActive())?(G.uRoom===1||G.uRoom===2):(a===1||a===2||a>=5);
+G.isMediaArea=a=>(G.uActive&&G.uActive())?(G.uRoom===1||G.uRoom===2||G.uRoom>=5):(a===1||a===2||a>=5);
 G.on('mixer',e=>{if(G.started&&G.view==='3d'&&e.src&&!G.loop&&!G.isMediaArea(ch.area)&&!(G.media&&G.media.has()))A.setLoop(true)});
 // hint
 let lh='';const hint=$('hint'),mn=n=>`<b>${n}</b>`;

@@ -49,7 +49,7 @@ G.suno=()=>{const c=A.cfg;if(!c){G.toast('먼저 NEW LOOP 로 루프를 만드�
 G.on('loop',c=>document.querySelectorAll('.loopout').forEach(s=>s.innerHTML=`<em>seed</em> ${c.seed.toString(16).toUpperCase()} · <em>${c.bpm} BPM</em> · <em>${c.key} ${c.scn.toLowerCase()}</em> · ${c.gen}\n<em>prompt</em> ${c.prompt}`));
 // toolbar
 $('bView').onclick=()=>{if(!G.started)return;if(G.view==='2d')G.setView('3d');else if(G.ch.area<0)G.setView('2d');else G.dive()};$('bLoop').onclick=()=>{if(!G.started)return;if(G.isMediaArea(G.ch.area)){G.toast('이 맵에서는 영상 소리를 위해 배경음악이 꺼져 있어요.');return}A.newLoop()};$('bStop').onclick=()=>A.setLoop(false);
-G.on('view',v=>{if(v==='2d'&&G.mode===2){const b=document.querySelector(`[data-vtab="${G.ch.area===5?'show1':G.ch.area===6?'show2':'video'}"]`);if(b&&b.getAttribute('aria-selected')!=='true')b.click()}});
+G.on('view',v=>{if(v==='2d'&&G.mode===2){const ar=(G.uActive&&G.uActive())?G.uRoom:G.ch.area,b=document.querySelector(`[data-vtab="${ar===5?'show1':ar===6?'show2':'video'}"]`);if(b&&b.getAttribute('aria-selected')!=='true')b.click()}});
 let bgm2d=false;G.on('view',v=>{if(v==='2d'){if(G.loop){bgm2d=true;A.setLoop(false)}}else if(bgm2d){bgm2d=false;if(!G.isMediaArea(G.ch.area)&&!G.media.playing())A.setLoop(true)}});
 let resume=false;G.ticks.push(()=>{if(!G.started)return;const a=G.ch.area,pl=G.media.playing();if(G.isMediaArea(a)){if(G.loop&&!pl){A.setLoop(false);resume=true}}else if(resume&&!pl){resume=false;A.setLoop(true)}$('bStop').hidden=!G.loop;const bv=$('bView'),tx=G.view==='2d'?'3D':'2D';bv.hidden=false;if(bv.textContent!==tx)bv.textContent=tx});
 // wireframe gameplay / frame canvases
