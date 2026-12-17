@@ -1,6 +1,6 @@
 // Shared state, event bus, line-font and line-geometry helpers. Everything in the world is built from line segments.
 const G={mode:0,view:'3d',started:false,loop:false,
-NCH:23,db:new Array(23).fill(0),mute:new Array(23).fill(false),names:['DRUMS','BASS','SYNTH','AMBIENT'],gnames:['AMBIENT','MUSIC','FX'],vnames:['바이올린 1','바이올린 2','비올라','첼로'],venames:['VIOLIN 1','VIOLIN 2','VIOLA','CELLO'],chName(i,area,en){if(i===11)return en?'MIX':'전체 믹스';if(i>=7)return(en?this.venames:this.vnames)[(i-7)%4];return i<4?this.names[i]:this.gnames[i-4]},
+NCH:23,db:new Array(23).fill(0),mute:new Array(23).fill(false),names:['DRUMS','BASS','SYNTH','AMBIENT'],gnames:['AMBIENT','MUSIC','FX'],vnames:['바이올린 1','바이올린 2','비올라','첼로'],venames:['VIOLIN 1','VIOLIN 2','VIOLA','CELLO'],chName(i,area,en){if(i>=7)return(en?this.venames:this.vnames)[(i-7)%4];return i<4?this.names[i]:this.gnames[i-4]},
 modes:[{id:'PROFILE',ko:'프로필',sub:'CORE COMPETENCIES'},{id:'GAME',ko:'게임',sub:'PLAYABLE SHOWREEL'},{id:'MOCK UP',ko:'목업',sub:'GENERATIVE PRODUCTION'},{id:'CREATIVE',ko:'크리에이티브',sub:'SOUND RND LAB'},{id:'CONTACT',ko:'연락',sub:'NETWORK HUB'}],
 STEP:15,ticks:[],_ev:{},
 C:{cyan:0x2b2b2b,lime:0x000000,hot:0x000000,white:0x0a0a0a,dim:0xb2b2b2,bg:0xffffff}};
