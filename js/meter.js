@@ -4,7 +4,7 @@
 //  LOUD : ITU-R BS.1770-4 K-weighting, EBU R128 / Tech 3341 momentary 400 ms, short-term 3 s, gated integrated (-70 LUFS abs, -10 LU rel).
 (()=>{const A=G.audio,M=G.media;if(!A||!M)return;
 const ISO=['20','25','31.5','40','50','63','80','100','125','160','200','250','315','400','500','630','800','1k','1.25k','1.6k','2k','2.5k','3.15k','4k','5k','6.3k','8k','10k','12.5k','16k','20k'];
-const NB=ISO.length,FC=ISO.map((_,k)=>1000*Math.pow(2,(k-17)/3)),FALL=20/1.7,HOLD=2,SHORT={'VIOLIN 1':'VN1','VIOLIN 2':'VN2','VIOLA':'VLA','CELLO':'VC'};
+const NB=ISO.length,FC=ISO.map((_,k)=>1000*Math.pow(2,(k-17)/3)),FALL=20/1.7,HOLD=2,SHORT={'VIOLIN 1':'VN1','VIOLIN 2':'VN2','VIOLIN':'VN','VIOLA':'VLA','CELLO':'VC','AR':'AR'};
 const ANA={};fetch('media/manifest.json').then(r=>r.ok?r.json():null).then(m=>{if(m)for(const k in m)if(m[k].analysis)ANA[k]=m[k].analysis}).catch(()=>{});
 const db=p=>p>1e-12?10*Math.log10(p):-120;
 // Blackman window (the AnalyserNode window) power correction: a full-scale sine reads 0 dBFS in its band

@@ -9,7 +9,7 @@ const yawTo=(a,b,k)=>a+((b-a+Math.PI*3)%(Math.PI*2)-Math.PI)*k;
 G.slingStates={sgrab:1,shold:1,sback:1,sdrop:1,sfly:1,stuck:1,sfree:1};const TH=.7,CH=1.1;G.slingYaw=0;
 let cur=null;const S={t:0,from:null,roll:0,pitch:0,yaw0:0,r0:0,c:0,cb:0,charging:false,x0:0};
 // side +1: launcher on the right edge, flies right (+x). side -1: left edge, flies left.
-function launcher(FROM,TO,side,name){const OF=G.O(FROM).x,OT=G.O(TO).x,g=W.zones[FROM],X0=side*LX;
+function launcher(FROM,TO,side,name,ko){const OF=G.O(FROM).x,OT=G.O(TO).x,g=W.zones[FROM],X0=side*LX;
 const L={FROM,TO,side,yaw:side>0?Math.PI/2:-Math.PI/2,camYaw:-side*Math.PI/2};
 // ---- model: Y fork + band
 const lg=new T.Group();lg.position.set(X0,0,LZ);lg.rotation.y=side>0?0:Math.PI;g.add(lg);
@@ -34,9 +34,9 @@ const sp=[];let f=null;for(let i=0;i<=60;i++){const u=i/60,a=u*6.2832*3,rr=.15+u
 [[ring(2.6,22,.28),1],[ring(1.35,16,.2),.85],[cr,.9],[sp,.7]].forEach(([q,o])=>{const l=G.lineset(q,C.lime,o);l.userData.o0=o;mk.add(l);mm.push(l)});
 const dent=G.poly(1.2,24,C.lime,.5);dent.rotation.x=-Math.PI/2;dent.position.y=.08;dent.userData.o0=.5;mk.add(dent);mm.push(dent)}
 L.mk=mk;L.mkT=-1;L.mkOp=k=>mm.forEach(l=>l.material.opacity=l.userData.o0*k);
-G.inter.push({area:FROM,x:L.GRAB[0]-side*.3,z:LZ,r:3.2,kind:'use',sling:side,label:name+(side>0?' 으로 발사':' 로 발사'),fn:()=>G.sling(L)});
+G.inter.push({area:FROM,x:L.GRAB[0]-side*.3,z:LZ,r:3.2,kind:'use',sling:side,label:(ko||name)+' 발사',fn:()=>G.sling(L)});
 return L}
-const LS=[launcher(2,5,1,"PACHELBEL'S CANON"),launcher(5,2,-1,'AIR IN G')];
+const LS=[launcher(2,5,1,"PACHELBEL'S CANON","PACHELBEL'S CANON 으로"),launcher(5,2,-1,'AIR IN G','AIR IN G 로'),launcher(5,6,1,'A KIND OF CONFESSION','일종의 고백으로'),launcher(6,5,-1,"PACHELBEL'S CANON","PACHELBEL'S CANON 으로")];
 G.sling=L=>{if(!L||ch.state!=='walk'||G.view!=='3d')return;cur=L;ch.auto=null;ch.vx=ch.vz=0;ch.state='sgrab';S.t=0;S.c=0;S.charging=false;S.from=ch.pos.clone();S.yaw0=ch.yaw;A.sfx('hang')};
 G.slingFree=()=>{if(ch.state!=='stuck')return;ch.state='sfree';S.t=0;S.r0=((S.roll%6.2832)+6.2832)%6.2832;if(S.r0>Math.PI)S.r0-=6.2832;A.sfx('tab');W.ripple(ch.pos.x,ch.pos.z,0x000000,2.6,ZY);cur.mkT=0};
 G.slingStep=(dt,t)=>{const p=ch.pos,st=ch.state,L=cur;S.t+=dt;if(!L){ch.state='walk';return{mode:'idle',sx:1,sy:1,sz:1}}const sd=L.side;

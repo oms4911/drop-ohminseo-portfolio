@@ -1,6 +1,6 @@
 // Media: one clip for GAME and one per show map, plus four stems (drums, bass, synth, ambient) routed through the mixer buses.
 (()=>{const T=THREE,C=G.C,A=G.audio,W=G.world,ZY=G.ZY,SW=96,SH=54,LAB=['DRUMS','BASS','SYNTH','AMBIENT'],$=id=>document.getElementById(id);
-const sets={game:{zi:1,labs:['AMBIENT','MUSIC','FX'],bi:[4,5,6]},video:{zi:2,title:'Air in G',bi:[7,8,9,10]},show1:{zi:5,k:0,title:'Canon',bi:[11,12,13,14]}};
+const sets={game:{zi:1,labs:['AMBIENT','MUSIC','FX'],bi:[4,5,6]},video:{zi:2,title:'Air in G',bi:[7,8,9,10]},show1:{zi:5,k:0,title:'Canon',bi:[11,12,13,14]},show2:{zi:6,k:1,title:'일종의 고백',labs:['AR','VIOLIN','VIOLA','CELLO'],bi:[15,16,17,18]}};
 for(const id in sets){const s=sets[id];s.labs=s.labs||G.venames;s.bi=s.bi||[0,1,2,3];s.id=id;s.v=document.createElement('video');s.v.playsInline=true;s.v.muted=true;s.v.preload='auto';s.v.className='screen';s.v.hidden=true;s.a=s.labs.map(()=>{const a=new Audio();a.preload='auto';return a});s.hasV=false;s.has=s.labs.map(()=>false);s.on=false;s.url={}}
 for(const id in sets){const g=sets[id],v=g.lg=document.createElement('video');v.playsInline=true;v.muted=true;v.preload='none';v.className='screen lg';v.setAttribute('aria-label','Logic Pro 세션 화면 ('+(id==='game'?'게임 영상':'음원')+'과 동기화)');g.lgOk=false}
 const M=G.media={sets,has:()=>Object.values(sets).some(s=>s.hasV||s.has.some(Boolean)),playing:()=>Object.values(sets).some(s=>s.on),toggle:id=>{const s=sets[id];s.on?stop(s):play(s)}};

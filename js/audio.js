@@ -4,7 +4,7 @@ let D=60/128/4;const A=G.audio={pulse:new Array(23).fill(0),lvl:0,seed:0,eng:0,o
 init(){if(ctx){ctx.resume();return}ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.8;an=ctx.createAnalyser();an.fftSize=128;fd=new Uint8Array(an.frequencyBinCount);
 master.connect(an);an.connect(ctx.destination);buf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 for(let i=0;i<G.NCH;i++){const g=ctx.createGain();g.connect(master);bus.push(g)}A.ctx=ctx;A.bus=bus;A.on=true;A.mix()},
-mix(){if(!ctx)return;for(let i=0;i<G.NCH;i++){const m=i<4&&A.mapDemo?A.mapDemo[i]:i;bus[i].gain.setTargetAtTime(G.mute[m]?0:Math.pow(10,G.db[m]/20)*(m>=7&&m<=14?1:.7),ctx.currentTime,.03)}},
+mix(){if(!ctx)return;for(let i=0;i<G.NCH;i++){const m=i<4&&A.mapDemo?A.mapDemo[i]:i;bus[i].gain.setTargetAtTime(G.mute[m]?0:Math.pow(10,G.db[m]/20)*(m>=7&&m<=18?1:.7),ctx.currentTime,.03)}},
 level(){if(!an)return 0;an.getByteFrequencyData(fd);let s=0;for(let i=0;i<24;i++)s+=fd[i];return s/24/255},
 setLoop(v){G.loop=v;if(v){A.init();if(!timer){step=0;next=ctx.currentTime+.06;timer=setInterval(sched,25)}}else if(timer){clearInterval(timer);timer=null}document.getElementById('bLoop').setAttribute('aria-pressed',v)}};
 const ns=()=>{const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;return s};

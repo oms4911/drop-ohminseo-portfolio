@@ -4,8 +4,8 @@ const tx=(g,s,h,x,y,z,c=C.lime,o=1,al='center')=>{const m=G.text(s,h,c,o,al);m.p
 const flat=(g,s,h,x,z,c=C.lime,al='center')=>{const m=tx(g,s,h,x,.07,z,c,1,al);m.rotation.x=-Math.PI/2;return m};
 const use=(i,x,z,r,label,fn)=>G.inter.push({area:i,x:G.O(i).x+x,z,r,kind:'use',label,fn});
 const lvl=i=>G.mute[i]?0:Math.min(1,Math.pow(10,G.db[i]/20)*1.3);
-const Z=[],SHOWS=[["PACHELBEL'S CANON"]],O2=G.O;
-for(let i=0;i<6;i++){const O=G.O(i),g=new T.Group();g.position.set(O.x,ZY,0);g.visible=false;G.scene.add(g);W.zones.push(g);Z.push(g);
+const Z=[],SHOWS=[["PACHELBEL'S CANON"],["A KIND OF CONFESSION"]],O2=G.O;
+for(let i=0;i<7;i++){const O=G.O(i),g=new T.Group();g.position.set(O.x,ZY,0);g.visible=false;G.scene.add(g);W.zones.push(g);Z.push(g);
 const p=[];for(let x=-36;x<=36;x+=4)p.push(x,0,-24,x,0,22);for(let z=-24;z<=22;z+=4)p.push(-36,0,z,36,0,z);
 {const p=[];for(let x=-220;x<=220;x+=2)p.push(x,.01,-24,x,.01,170);for(let zz=-24;zz<=170;zz+=2)p.push(-220,.01,zz,220,.01,zz);g.add(G.lineset(p,C.dim,.9))}
 const rim=G.box(440,.7,194,C.lime,1);rim.position.set(0,-.35,73);g.add(rim);
@@ -41,8 +41,8 @@ G.zoneTick.push(()=>{if(!G.faders.some(f=>f.area===G.area))return;G.faders.forEa
 }
 // 2 VIDEO lobby: three posters, each with a floor button that opens its own single-video map (zones 5-7)
 // MOCK UP → PACHELBEL'S CANON is reached by the slingshot launcher at the right edge (js/sling.js)
-mkMixer(2,'MIXER',16,[7,8,9,10]);mkMixer(5,'MIXER',16,[11,12,13,14]);
-info(Z[2],[['GENERATIVE PRODUCTION',1.6,-18.5,17.5],['AIR IN G  /  MAIN PLAYER ON THIS SCREEN',1.1,-18.5,14,C.cyan],['LAUNCHER ON THE RIGHT EDGE  =  PACHELBEL\'S CANON',1.1,-18.5,11.8]]);
+mkMixer(2,'MIXER',16,[7,8,9,10]);mkMixer(5,'MIXER',16,[11,12,13,14]);mkMixer(6,'MIXER',16,[15,16,17,18]);
+info(Z[2],[['GENERATIVE PRODUCTION',1.6,-18.5,17.5],['AIR IN G  /  MAIN PLAYER ON THIS SCREEN',1.1,-18.5,14,C.cyan],['LAUNCHER ON THE RIGHT EDGE  =  PACHELBEL\'S CANON  >  A KIND OF CONFESSION',1.1,-18.5,11.8]]);
 // 3 CREATIVE: synth slab with pads
 {const g=Z[3],O=G.O(3);
 mkMixer(3,'MIXER',21);

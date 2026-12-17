@@ -14,9 +14,9 @@ P[1]=`<div class="apphead"><span class="mono">GAME</span><b>DIABLO</b></div>
 <div class="box wide app lgbox" data-logicbox="game"><h2>Logic Pro Session · 디아블로</h2><p class="mono lgnote">게임 영상과 같이 재생돼요 · 소리는 위 영상에서</p></div>
 <details class="notes"><summary>PROJECT NOTES</summary><p>음악은 Logic Pro X로 직접 제작했고, FX와 Ambient 사운드는 Splice를 통해 직접 작업했습니다. 믹서에서 각 레이어를 조절해 장면의 분위기를 바꿔 볼 수 있습니다.</p></details>`;
 P[2]=`<div class="apphead"><span class="mono">MOCK UP</span><b>GENERATIVE PRODUCTION</b></div>
-<div class="seg" role="tablist">${[['video','MAIN'],['show1',"PACHELBEL'S CANON"]].map(([id,n],i)=>`<button role="tab" data-vtab="${id}" aria-selected="${i==0}">${n}</button>`).join('')}</div>
-${['video','show1'].map((id,i)=>`<div class="box wide app" data-vpanel="${id}"${i?' hidden':''}><div class="vslot" data-vslot="${id}"></div></div>`).join('')}
-${['video','show1'].map((id,i)=>`<div class="box wide app" data-vpanel="${id}"${i?' hidden':''}><h2>Mixer · 바이올린 1 · 바이올린 2 · 비올라 · 첼로</h2>${mixer([7+4*i,8+4*i,9+4*i,10+4*i])}</div><div class="box wide app lgbox nolg" data-vpanel="${id}" data-logicbox="${id}"${i?' hidden':''}><h2>Logic Pro Session · ${i?"Pachelbel's Canon":'Air in G'}</h2><p class="mono lgnote">위 플레이어와 같이 재생돼요 · 소리는 위 플레이어에서</p></div>`).join('')}
+<div class="seg" role="tablist">${[['video','MAIN'],['show1',"PACHELBEL'S CANON"],['show2','일종의 고백']].map(([id,n],i)=>`<button role="tab" data-vtab="${id}" aria-selected="${i==0}">${n}</button>`).join('')}</div>
+${['video','show1','show2'].map((id,i)=>`<div class="box wide app" data-vpanel="${id}"${i?' hidden':''}><div class="vslot" data-vslot="${id}"></div></div>`).join('')}
+${['video','show1','show2'].map((id,i)=>`<div class="box wide app" data-vpanel="${id}"${i?' hidden':''}><h2>Mixer · ${i===2?'AR · 바이올린 · 비올라 · 첼로':'바이올린 1 · 바이올린 2 · 비올라 · 첼로'}</h2>${mixer([7+4*i,8+4*i,9+4*i,10+4*i])}</div><div class="box wide app lgbox nolg" data-vpanel="${id}" data-logicbox="${id}"${i?' hidden':''}><h2>Logic Pro Session · ${['Air in G',"Pachelbel's Canon",'일종의 고백'][i]}</h2><p class="mono lgnote">위 플레이어와 같이 재생돼요 · 소리는 위 플레이어에서</p></div>`).join('')}
 <details class="notes"><summary>PROJECT NOTES</summary><p>영상의 콘셉트, 편집 리듬, 사운드 타이밍을 하나의 쇼릴로 연결합니다. 장면 전환과 음악 레이어를 함께 설계해 연출력과 후반작업 역량을 보여줍니다.</p>
 <div class="grid"><div class="box"><h2>PROMPT_INPUT</h2><div class="code">/generate <em>music_style:</em> "Cyberpunk Melodic Techno"\n<em>bpm:</em> 128  <em>mood:</em> "Dark, Energetic"\n<em>layers:</em> [Sub_Bass, Glitch_Perc, Ethereal_Pad]</div><p class="chips" style="margin-top:12px"><span>VIDEO_SYNC · FRAME MATCHING</span><span>AUDIO_ENGINE · LAYER CONTROL</span></p></div>
 </div>
@@ -49,7 +49,7 @@ G.suno=()=>{const c=A.cfg;if(!c){G.toast('먼저 NEW LOOP 로 루프를 만드�
 G.on('loop',c=>document.querySelectorAll('.loopout').forEach(s=>s.innerHTML=`<em>seed</em> ${c.seed.toString(16).toUpperCase()} · <em>${c.bpm} BPM</em> · <em>${c.key} ${c.scn.toLowerCase()}</em> · ${c.gen}\n<em>prompt</em> ${c.prompt}`));
 // toolbar
 $('bView').onclick=()=>{if(!G.started)return;if(G.view==='2d')G.setView('3d');else if(G.ch.area<0)G.setView('2d');else G.dive()};$('bLoop').onclick=()=>{if(!G.started)return;if(G.isMediaArea(G.ch.area)){G.toast('이 맵에서는 영상 소리를 위해 배경음악이 꺼져 있어요.');return}A.newLoop()};$('bStop').onclick=()=>A.setLoop(false);
-G.on('view',v=>{if(v==='2d'&&G.mode===2){const b=document.querySelector(`[data-vtab="${G.ch.area===5?'show1':'video'}"]`);if(b&&b.getAttribute('aria-selected')!=='true')b.click()}});
+G.on('view',v=>{if(v==='2d'&&G.mode===2){const b=document.querySelector(`[data-vtab="${G.ch.area===5?'show1':G.ch.area===6?'show2':'video'}"]`);if(b&&b.getAttribute('aria-selected')!=='true')b.click()}});
 let bgm2d=false;G.on('view',v=>{if(v==='2d'){if(G.loop){bgm2d=true;A.setLoop(false)}}else if(bgm2d){bgm2d=false;if(!G.isMediaArea(G.ch.area)&&!G.media.playing())A.setLoop(true)}});
 let resume=false;G.ticks.push(()=>{if(!G.started)return;const a=G.ch.area,pl=G.media.playing();if(G.isMediaArea(a)){if(G.loop&&!pl){A.setLoop(false);resume=true}}else if(resume&&!pl){resume=false;A.setLoop(true)}$('bStop').hidden=!G.loop;const bv=$('bView'),tx=G.view==='2d'?'3D':'2D';bv.hidden=false;if(bv.textContent!==tx)bv.textContent=tx});
 // wireframe gameplay / frame canvases
