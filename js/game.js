@@ -12,7 +12,7 @@ function nearFader(p,m){if(!FD().length)return null;let b=null,bd=m;for(const f 
 function doJump(){if(G.view!=='3d'||!G.started)return;if(ch.state==='hang'){ch.state='fall';ch.vy=0;ch.anchor=null;return}
 if(ch.state!=='walk')return;let b=null,bd=3.6;for(const f of FD()){const d=Math.hypot(f.x-ch.pos.x,W.capZ(f.i)-ch.pos.z);if(d<bd){bd=d;b=f}}
 if(b){ch.leap={f:b,from:ch.pos.clone(),t:0};ch.state='leap';A.sfx('tab')}else{ch.vy=8;ch.state='fall';A.sfx('tick')}}
-function doEnter(){if(G.view!=='3d'||!G.started)return;if(G.fp&&G.fpTarget&&(ch.state==='walk'||ch.state==='hang')){G.fpClick&&G.fpClick();return}if(ch.state==='walk'&&!ch.over&&FD().length){const f=FD().find(f=>Math.hypot(f.x-ch.pos.x,W.capZ(f.i)-ch.pos.z)<2.8);if(f){ch.leap={f,from:ch.pos.clone(),t:0};ch.state='leap';return}}if(ch.state==='hang'){doJump();return}
+function doEnter(){if(G.view!=='3d'||!G.started)return;if(ch.state==='stuck'){G.slingFree&&G.slingFree();return}if(G.fp&&G.fpTarget&&(ch.state==='walk'||ch.state==='hang')){G.fpClick&&G.fpClick();return}if(ch.state==='walk'&&!ch.over&&FD().length){const f=FD().find(f=>Math.hypot(f.x-ch.pos.x,W.capZ(f.i)-ch.pos.z)<2.8);if(f){ch.leap={f,from:ch.pos.clone(),t:0};ch.state='leap';return}}if(ch.state==='hang'){doJump();return}
 if(ch.state==='walk'&&ch.over){const o=ch.over;if(o.kind==='use'){A.sfx('blip');o.fn()}else startPortal(o)}}
 function doMute(){if(G.view==='3d'&&ch.state==='hang'){G.toggleMute(ch.anchor.i);A.sfx('tick')}}
 function edge(n){if(G.view==='3d'&&ch.state==='hang'&&(n==='left'||n==='right')){const L=FD(),j=clamp(L.indexOf(ch.anchor)+(n==='left'?-1:1),0,L.length-1);if(L[j]!==ch.anchor){ch.anchor=L[j];A.sfx('hang')}}}
@@ -69,7 +69,8 @@ G.on('mixer',e=>{if(G.started&&G.view==='3d'&&e.src&&!G.loop&&!G.isMediaArea(ch.
 // hint
 let lh='';const hint=$('hint'),mn=n=>`<b>${n}</b>`;
 function setHint(){let h='';const s=ch.state;if((G.uActive&&G.uActive())){h=G.view==='3d'?G.under.hint():'';if(h!==lh){lh=h;hint.innerHTML=h;hint.hidden=!h}return}if(G.view==='3d'&&G.started){
-if(s==='hang')h=`${mn(G.chName(ch.anchor.i,ch.area))} ${G.fmtDb(G.db[ch.anchor.i])}${G.mute[ch.anchor.i]?' MUTE':''} · ${mn('↑ ↓')} 조절 · ${mn(coarse?'MUTE':'M')} 음소거 · ◀▶ 채널 · ${mn('SPACE')} 내려오기`;
+if(s==='stuck')h=`${mn(coarse?'ACT':'SPACE')} 땅에서 빠져나오기`;
+else if(s==='hang')h=`${mn(G.chName(ch.anchor.i,ch.area))} ${G.fmtDb(G.db[ch.anchor.i])}${G.mute[ch.anchor.i]?' MUTE':''} · ${mn('↑ ↓')} 조절 · ${mn(coarse?'MUTE':'M')} 음소거 · ◀▶ 채널 · ${mn('SPACE')} 내려오기`;
 else if(s==='held')h=FD().length?'페이더 위에 놓으면 올라탑니다':'놓으면 물 위로 떨어집니다';
 else if(s==='walk'&&G.fp&&G.fpTarget)h=`${mn(coarse?'ACT':'클릭 / SPACE')} ${G.fpTarget.label}`;
 else if(s==='walk'&&ch.over)h=`${mn(coarse?'ACT':'SPACE')} ${ch.over.label}`;
@@ -80,7 +81,7 @@ if(h!==lh){lh=h;hint.innerHTML=h;hint.hidden=!h}}
 // frame
 let prev=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-prev)/1e3);prev=now;time+=dt;if((G.uActive&&G.uActive())){G.under.frame(dt,time);G.ticks.forEach(f=>f(dt,time));setHint();return}const t=time,p=ch.pos,m3=G.view==='3d'&&G.started,b=bnd(ch.area);
-let mode='walk',sx=1,sy=1,sz=1,agit=0,ret=ch.ret,anchor=null,gy=gnd(),spd=0;
+let mode='walk',sx=1,sy=1,sz=1,agit=0,ret=ch.ret,anchor=null,gy=gnd(),spd=0,xp=null;
 const st=ch.state;
 if(st==='walk'){let dx=(K.right?1:0)-(K.left?1:0),dz=(K.down?1:0)-(K.up?1:0);if(G.fp&&m3){const fw=-dz,sd=dx,sn=Math.sin(ch.yaw),cs=Math.cos(ch.yaw);dx=sn*fw-cs*sd;dz=cs*fw+sn*sd}if(ch.dashT>0){ch.dashT-=dt;if(!dx&&!dz){dx=Math.sin(ch.yaw);dz=Math.cos(ch.yaw)}}
 if(m3&&ch.auto&&!dx&&!dz){const ax=ch.auto.x-p.x,az=ch.auto.z-p.z,d=Math.hypot(ax,az);if(d<.5)ch.auto=null;else{dx=ax/d;dz=az/d}}if(!m3){dx=dz=0}
@@ -105,18 +106,19 @@ else if(st==='dive'){ch.tK=Math.min(1.7,ch.tK+dt/1.0);const k=ch.tK,e=(k>1?1:k)*
 const wy=G.ZY+(G.screenY||18);ch.rg.forEach((r,i)=>{const u=(k-.7)/.9,v=Math.max(0,Math.min(1,u-i*.16));r.visible=v>0&&v<1;r.position.set(tx2,wy,-23.6);r.scale.setScalar(1+v*18);r.material.opacity=(1-v)*.95});if(k>.9&&k<1.3&&Math.random()<.5)W.ripple(tx2+(Math.random()-.5)*8,-20.5,0x000000,3.2,G.ZY);if(k<.2&&!ch.rp){ch.rp=1;W.ripple(f.x,f.z,0x000000,3.4,G.ZY)}
 if(k<1.001){}else if(k<1.3){mode='held';sx=sy=sz=.001}ch.yaw+=((Math.PI-ch.yaw+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*10);const sc=1-.8*e;sx=sy=sz=sc;mode='held';agit=.7;ret=ch.ret=e*.5;
 if(k>=1.7){ch.rg.forEach(r=>r.visible=false);ch.rp=0;const pg=ch.area<5?ch.area:2;ch.state='walk';ch.ret=0;ch.vx=ch.vz=0;p.set(f.x,gnd(),-17);ch.yaw=Math.PI;snap=true;A.sfx('splash');G.setMode(pg,true);G.setView('2d')}}
+else if(G.slingStep&&G.slingStates[st]){const o=G.slingStep(dt,t);mode=o.mode;sx=o.sx;sy=o.sy;sz=o.sz;agit=o.agit||0;xp=o;gy=p.y;if(o.snapCam)snap=true}
 else if(st==='drop'){sx=sy=sz=.001;ret=ch.ret=1;mode='held'}
 else if(st==='warp'){ch.vy-=(ch.dg||62)*dt;p.y+=ch.vy*dt;gy=gnd();ret=ch.ret=.9;sx=sz=.5;sy=1.4;mode=p.y>gy+2?'held':'idle';W.streak(true,p.x,p.y-8,p.z);if(p.y<=gy){p.y=gy;ch.lock=false;ch.dg=0;ch.state='reform';ch.tK=0;W.streak(false);A.sfx('splash');W.ripple(p.x,p.z,0x000000,3.6,gy);setTimeout(()=>W.ripple(p.x,p.z,0x000000,5.5,gy),160)}}
 else if(st==='reform'){ch.tK=Math.min(1,ch.tK+dt/.65);const e=ease(ch.tK);ret=ch.ret=1-e;sx=sz=.55+.45*e+Math.sin(e*3.14)*.25;sy=.7+.3*e;p.y=gnd();mode='idle';if(ch.tK>=1){ch.state='walk';ch.ret=0;ch.vx=ch.vz=0}}
 if(fpK>.55){sx*=.001;sy*=.001;sz*=.001}
-G.char.update({x:p.x,y:p.y,z:p.z,yaw:ch.yaw,mode,t,dt,phase:ch.phase,k:ch.k,sx,sy,sz,ret,anchor,agit,snap:false});if(fpK>.55)G.char.parts.forEach(m=>m.visible=false);
+G.char.update({x:p.x,y:p.y,z:p.z,yaw:ch.yaw,mode,t,dt,phase:ch.phase,k:ch.k,sx,sy,sz,ret,anchor,agit,snap:false,grips:xp&&xp.grips,rq:xp&&xp.rq});if(fpK>.55)G.char.parts.forEach(m=>m.visible=false);
 // camera
-const asp=G.W/G.H,D=clamp(10.5/(Math.tan(24*Math.PI/180)*asp)*1.2*1.5,30,64),H=D*(ch.area>=0?.62:.52),r=snap||ch.lock?1:Math.min(1,dt*((st==='warp'||st==='melt')?9:4));snap=false;
+const asp=G.W/G.H,D=clamp(10.5/(Math.tan(24*Math.PI/180)*asp)*1.2*1.5,30,64),H=D*(ch.area>=0?.62:.52),r=snap||ch.lock||st==='sfly'?1:Math.min(1,dt*((st==='warp'||st==='melt')?9:4));snap=false;
 cp.x+=(p.x-cp.x)*r;cp.y+=(p.y-cp.y)*r;cp.z+=(p.z-cp.z)*r;if(G.fp&&m3&&(LK.l||LK.r||LK.u||LK.d)){ch.yaw-=(LK.r-LK.l)*dt*2.2;ch.fpYaw=ch.yaw;fpPitch=clamp(fpPitch+(LK.u-LK.d)*dt*1.3,-1.1,1.1)}
 if(!m3&&document.pointerLockElement===cv)try{document.exitPointerLock()}catch(_){}
 fpK+=((G.fp&&m3&&st!=='drop'?1:0)-fpK)*Math.min(1,dt*4.5);if(fpK<.002)fpK=0;if(fpK>.998)fpK=1;
-const L3=new V(cp.x,cp.y+1.8+(ch.area>=0?7:0),cp.z-D*.2);
-G.fpK=fpK;if(fpK>0){const e=ease(fpK),fc=G.fpCam?G.fpCam(ch,dt,t,st):{eye:2.1,by:Math.sin(ch.phase*2)*.07*ch.k,bx:0,roll:0,fov:0},fx=Math.sin(ch.yaw),fz=Math.cos(ch.yaw),ex=p.x-fz*fc.bx,ez=p.z+fx*fc.bx,ey=p.y+fc.eye+fc.by,pt=fpPitch+(fc.pitch||0),cq=Math.cos(pt),Lf=new V(ex+fx*cq*10,ey+Math.sin(pt)*10,ez+fz*cq*10);cam.position.set(cp.x+(ex-cp.x)*e,cp.y+H+(ey-cp.y-H)*e,cp.z+D+(ez-cp.z-D)*e);cam.lookAt(L3.lerp(Lf,e));if(fc.roll)cam.rotateZ(fc.roll*e);G._fva=(fc.fov||0)*e}else{G._fva=0;cam.position.set(cp.x,cp.y+H,cp.z+D);cam.lookAt(L3)}
+const cyw=G.slingYaw||0,csn=Math.sin(cyw),ccs=Math.cos(cyw),OX=D*csn,OZ=D*ccs,L3=new V(cp.x-.2*OX,cp.y+1.8+(ch.area>=0?7:0),cp.z-.2*OZ);
+G.fpK=fpK;if(fpK>0){const e=ease(fpK),fc=G.fpCam?G.fpCam(ch,dt,t,st):{eye:2.1,by:Math.sin(ch.phase*2)*.07*ch.k,bx:0,roll:0,fov:0},fx=Math.sin(ch.yaw),fz=Math.cos(ch.yaw),ex=p.x-fz*fc.bx,ez=p.z+fx*fc.bx,ey=p.y+fc.eye+fc.by,pt=fpPitch+(fc.pitch||0),cq=Math.cos(pt),Lf=new V(ex+fx*cq*10,ey+Math.sin(pt)*10,ez+fz*cq*10);cam.position.set(cp.x+OX+(ex-cp.x-OX)*e,cp.y+H+(ey-cp.y-H)*e,cp.z+OZ+(ez-cp.z-OZ)*e);cam.lookAt(L3.lerp(Lf,e));if(fc.roll)cam.rotateZ(fc.roll*e);G._fva=(fc.fov||0)*e}else{G._fva=0;cam.position.set(cp.x+OX,cp.y+H,cp.z+OZ);cam.lookAt(L3)}
 {const fv=48+22*ease(fpK)+(G._fva||0);if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}}
 {const bf=$('bFP');if(bf){if(bf.hidden===m3)bf.hidden=!m3;const ap=String(G.fp);if(bf.getAttribute('aria-pressed')!==ap)bf.setAttribute('aria-pressed',ap)}}
 W.update(dt,t);G.ticks.forEach(f=>f(dt,t));G.R.render(G.scene,cam);setHint()}

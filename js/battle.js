@@ -159,6 +159,7 @@ if(bm>=1){if(from!==to)draw(from,false,1,false);draw(to,true,1,true)}else{draw(f
 if(!involved.has(null)){P0[0].visible=P0[1].visible=P0[2].visible=P0[3].visible=P0[4].visible=false}
 for(const id in THEMES){const R=THEMES[id].R;if(!R)continue;if(!involved.has(id)){R.g.visible=false;R.idle&&R.idle()}}
 for(const id of involved){if(id==null)continue;const R=THEMES[id].R;c.armed=bm>=1&&id===to&&!tiny&&G.view==='3d'&&!held;poseRig(R,P,{...c})}
+if(P.rq)for(const id of involved){if(id==null)continue;const R=THEMES[id].R,py=y+1.3,v=new V(0,R.g.position.y-py,0).applyQuaternion(P.rq);R.g.quaternion.premultiply(P.rq);R.g.position.set(x+v.x,py+v.y,z+v.z)}
 ml.visible=bm<1&&to!==from;
 if(ml.visible){fS.fill(srcBuf);fT.fill(tgtBuf);const e0=bm*1.5;
 for(let q=0;q<K;q++){const e=ss(e0-rr[q]*.5),arc=Math.sin(e*Math.PI)*.9,a=si[q]*6,b=ti[q]*6;for(let m=0;m<6;m++){const cc=m%3;MPOS[q*6+m]=srcBuf[a+m]+(tgtBuf[b+m]-srcBuf[a+m])*e+off[q*3+cc]*arc*(cc===1?1:.7)}}

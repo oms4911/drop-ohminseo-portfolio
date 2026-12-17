@@ -39,9 +39,9 @@ G.zoneTick.push(()=>{if(!G.faders.some(f=>f.area===G.area))return;G.faders.forEa
 
 }
 // 2 VIDEO lobby: three posters, each with a floor button that opens its own single-video map (zones 5-7)
-{const g=Z[2];SHOWS.forEach(([n],k)=>{const x=-18+k*6;W.portalRing(g,x,-3,.05,2.2);if(n.length>10){const i=n.lastIndexOf(' ');flat(g,n.slice(0,i),.5,x,.2);flat(g,n.slice(i+1),.5,x,1.3)}else flat(g,n,.6,x,.4);G.inter.push({area:2,x:O2(2).x+x,z:-3,r:2.6,kind:'portal',id:'SHOW'+k,label:n+' 맵으로 들어가기',dest:5+k,from:2})})}
+// MOCK UP → PACHELBEL'S CANON is reached by the slingshot launcher at the right edge (js/sling.js)
 [[2,7],[5,11]].forEach(([i,b])=>mkMixer(i,'MIXER',12,[b,b+1,b+2,b+3]));
-info(Z[2],[['GENERATIVE PRODUCTION',1.6,-18.5,17.5],['STEP INTO A CIRCLE TO OPEN A SHOW',1.1,-18.5,14,C.cyan],['MAIN PLAYER ON THIS SCREEN  /  SHOWS BEHIND THE CIRCLES',1.1,-18.5,11.8]]);
+info(Z[2],[['GENERATIVE PRODUCTION',1.6,-18.5,17.5],['AIR IN G  /  MAIN PLAYER ON THIS SCREEN',1.1,-18.5,14,C.cyan],['LAUNCHER ON THE RIGHT EDGE  =  PACHELBEL\'S CANON',1.1,-18.5,11.8]]);
 // 3 CREATIVE: synth slab with pads
 {const g=Z[3],O=G.O(3);
 mkMixer(3,'MIXER',21);
