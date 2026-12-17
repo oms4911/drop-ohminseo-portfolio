@@ -49,6 +49,7 @@ G.suno=()=>{const c=A.cfg;if(!c){G.toast('먼저 NEW LOOP 로 루프를 만드�
 G.on('loop',c=>document.querySelectorAll('.loopout').forEach(s=>s.innerHTML=`<em>seed</em> ${c.seed.toString(16).toUpperCase()} · <em>${c.bpm} BPM</em> · <em>${c.key} ${c.scn.toLowerCase()}</em> · ${c.gen}\n<em>prompt</em> ${c.prompt}`));
 // toolbar
 $('bView').onclick=()=>{if(!G.started)return;if(G.view==='2d')G.setView('3d');else if(G.ch.area<0)G.setView('2d');else G.dive()};$('bLoop').onclick=()=>{if(!G.started)return;if(G.isMediaArea(G.ch.area)){G.toast('이 맵에서는 영상 소리를 위해 배경음악이 꺼져 있어요.');return}A.newLoop()};$('bStop').onclick=()=>A.setLoop(false);
+G.on('view',v=>{if(v==='2d'&&G.mode===2){const b=document.querySelector(`[data-vtab="${G.ch.area===5?'show1':'video'}"]`);if(b&&b.getAttribute('aria-selected')!=='true')b.click()}});
 let bgm2d=false;G.on('view',v=>{if(v==='2d'){if(G.loop){bgm2d=true;A.setLoop(false)}}else if(bgm2d){bgm2d=false;if(!G.isMediaArea(G.ch.area)&&!G.media.playing())A.setLoop(true)}});
 let resume=false;G.ticks.push(()=>{if(!G.started)return;const a=G.ch.area,pl=G.media.playing();if(G.isMediaArea(a)){if(G.loop&&!pl){A.setLoop(false);resume=true}}else if(resume&&!pl){resume=false;A.setLoop(true)}$('bStop').hidden=!G.loop;const bv=$('bView'),tx=G.view==='2d'?'3D':'2D';bv.hidden=false;if(bv.textContent!==tx)bv.textContent=tx});
 // wireframe gameplay / frame canvases
@@ -69,6 +70,6 @@ const mc=$('map'),mx=mc.getContext('2d');
 G.ticks.push(()=>{if(G.view!=='3d'||!G.started)return;const c=G.ch,a=c.area,S=224;mx.clearRect(0,0,S,S);mx.strokeStyle='#000';mx.fillStyle='#000';mx.lineWidth=2;mx.font='700 20px monospace';
 const sc=a<0?S/150:S/76,ox=a<0?0:G.O(a).x,P=(x,z)=>[S/2+(x-ox)*sc,S/2+z*sc];
 if(a>=0){mx.strokeRect(S/2-36*sc,S/2-24*sc,72*sc,46*sc)}
-for(const it of G.inter){if(it.area!==a)continue;const[X,Y]=P(it.x,it.z);if(it.kind==='portal'){mx.strokeRect(X-8,Y-8,16,16);if(a<0)mx.fillText(it.dest+1,X-6,Y-12)}else{mx.beginPath();mx.arc(X,Y,4,0,6.3);mx.stroke()}}
+for(const it of G.inter){if(it.area!==a)continue;const[X,Y]=P(it.x,it.z);if(it.sling){const d=it.sling;mx.beginPath();mx.moveTo(X+d*9,Y);mx.lineTo(X-d*6,Y-7);mx.lineTo(X-d*6,Y+7);mx.closePath();mx.stroke()}else if(it.kind==='portal'){mx.strokeRect(X-8,Y-8,16,16);if(a<0)mx.fillText(it.dest+1,X-6,Y-12)}else{mx.beginPath();mx.arc(X,Y,4,0,6.3);mx.stroke()}}
 const[X,Y]=P(c.pos.x,c.pos.z),s=Math.sin(c.yaw),co=Math.cos(c.yaw);mx.beginPath();mx.moveTo(X+s*10,Y+co*10);mx.lineTo(X-s*6+co*6,Y-co*6-s*6);mx.lineTo(X-s*6-co*6,Y-co*6+s*6);mx.closePath();mx.fill()});
 })();
