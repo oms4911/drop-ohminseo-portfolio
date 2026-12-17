@@ -30,7 +30,7 @@ mark(TO);if(far)mark(far[0]);
 // ---- model: Y fork + band (the fork leans back and shakes when overcharged)
 const lg=L.lg=new T.Group();lg.position.set(X0,0,LZ);lg.rotation.y=side>0?0:Math.PI;g.add(lg);
 const fork=L.fork=new T.Group();lg.add(fork);
-{const pl=G.rect(3.4,PW*2+2.4,C.lime,1);pl.rotation.x=-Math.PI/2;pl.position.y=.07;lg.add(pl);
+{const pl=L.plate=G.rect(3.4,PW*2+2.4,C.lime,1);pl.rotation.x=-Math.PI/2;pl.position.y=.07;lg.add(pl);
 const st=G.box(.62,STEM,.62,C.lime,1);st.position.y=STEM/2;fork.add(st);
 const dz=PW,dy=PH-STEM,len=Math.hypot(dz,dy);for(const s of[-1,1]){const arm=G.box(.5,len,.5,C.lime,1);arm.rotation.x=s*Math.atan2(dz,dy);arm.position.set(0,STEM+dy/2,s*dz/2);fork.add(arm);
 const cap=G.box(.78,.34,.78,C.lime,1);cap.position.set(0,PH+.12,s*PW);fork.add(cap);const gr=[];for(let k=0;k<4;k++)gr.push(-.3,PH-.6-k*.32,s*PW-.26,-.3,PH-.6-k*.32,s*PW+.26);fork.add(G.lineset(gr,C.lime,1))}
@@ -42,7 +42,14 @@ for(let i=0;i<6;i++){const z=(i-2.5)*.9;ck.push(-2,.1,z,-6-r()*3,.1,z+(r()-.5)*.
 const cl=L.cracks=G.lineset(ck,C.lime,0);cl.material.transparent=true;lg.add(cl)}
 const lab=[[name,.62,PW+2.6,C.lime],[far?'HOLD LONGER  >  '+far[2]:'SPACE = LAUNCH',.5,PW+3.8,C.cyan]];
 lab.forEach(([s,h,,col],i)=>{const m=G.text(s,h,col,1);m.rotation.order='YXZ';m.rotation.y=-side*Math.PI/2;m.rotation.x=-Math.PI/2;m.position.set(side*(LX+3.3+i*1.15),.08,LZ);g.add(m)});// labels run along the map edge, clear of the mixer
-const BAND=new Float32Array(12*6),bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(BAND,3));const band=new T.LineSegments(bg,G.mat(C.lime,1));band.frustumCulled=false;g.add(band);
+const BAND=new Float32Array(12*6),bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(BAND,3));const band=L.band=new T.LineSegments(bg,G.mat(C.lime,1));band.frustumCulled=false;g.add(band);
+// PUBG form: the launcher becomes a helipad (square deck, ring, H, corner lights) centred where the player stands
+{const pad=L.pad=new T.Group();pad.visible=false;pad.position.set(-3.3,0,0);lg.add(pad);const q=[],sq=(h,y)=>q.push(-h,y,-h,h,y,-h,h,y,-h,h,y,h,h,y,h,-h,y,h,-h,y,h,-h,y,-h);sq(4.2,.08);sq(3.8,.08);
+for(let i=0;i<40;i++){const a=i/40*6.2832,b=(i+1)/40*6.2832;for(const r0 of[2.9,2.6])q.push(Math.cos(a)*r0,.09,Math.sin(a)*r0,Math.cos(b)*r0,.09,Math.sin(b)*r0)}
+for(const z of[-.75,.75])q.push(-1.2,.1,z,1.2,.1,z);q.push(0,.1,-.75,0,.1,.75);for(let i=-4;i<=4;i++)if(i)q.push(i*.9,.08,-4.2,i*.9-.35,.08,-3.8,i*.9,.08,4.2,i*.9-.35,.08,3.8);
+pad.add(G.lineset(q,C.lime,1));const deck=G.rect(8.4,8.4,C.lime,.25);deck.rotation.x=-Math.PI/2;deck.position.y=.06;pad.add(deck);
+L.lights=[];for(const x of[-4,4])for(const z of[-4,4]){const b=G.box(.35,.35,.35,C.lime,1);b.position.set(x,.2,z);pad.add(b);L.lights.push(b)}
+const wl=G.text('HELIPAD',.5,C.lime,1);wl.rotation.x=-Math.PI/2;wl.rotation.z=Math.PI/2;wl.position.set(-4.9,.08,0);pad.add(wl)}
 const rest=[side*(LX-.5),PH-.5,LZ];L.pouch=rest.slice();L.pv=[0,0,0];L.rest=rest;
 L.draw=()=>{let o=0;const P=L.pouch,seg=(a,b)=>{BAND.set([...a,...b],o);o+=6},pw=.5,th=L.lean,tx=X0-side*Math.sin(th)*PH,ty=Math.cos(th)*PH-.05,ov=Math.max(0,S.c-1)*(cur===L?1:0);
 for(const tz of[LZ-PW,LZ+PW]){const tp=[tx,ty,tz];seg(tp,P);seg([tp[0],tp[1]-.18,tp[2]],[P[0],P[1]-.18,P[2]]);
@@ -76,7 +83,7 @@ const CHUTE=new T.Group();CHUTE.visible=false;G.scene.add(CHUTE);const CAN=new T
 q.push(Math.cos(a)*RAD,TOP,Math.sin(a)*RAD,Math.cos(b)*RAD,TOP,Math.sin(b)*RAD);if(i%2===0)q.push(Math.cos(a)*RAD,TOP,Math.sin(a)*RAD,0,1.5,0)}
 CAN.add(G.lineset(q,C.lime,1))}
 const setOp=(g,k)=>g.traverse(o=>{if(o.material){o.material.transparent=true;o.material.opacity=k}});
-function heliStep(dt,t,L){const p=ch.pos,D=S.dest,sd=L.side,far=D.via!=null,x0=S.x0,xL=D.land[0],T1=.9,T2=T1+.7,T3=T2+(far?3:1.8),T4=T3+.45,T5=T4+2.1,T_=S.t,hang=4.2;
+function heliStep(dt,t,L){const p=ch.pos,D=S.dest,sd=L.side,far=D.via!=null,x0=S.x0,xL=D.land[0],T1=.9,T2=T1+.7,T3=T2+(far?3:1.8),T4=T3+.45,T5=T4+1.35,T_=S.t,hang=4.2;
 ROT.rotation.y+=dt*28;TR.rotation.z+=dt*34;HG.visible=true;ch.yaw=L.yaw;
 for(let i=0;i<3;i++){L.pv[i]+=((L.rest[i]-L.pouch[i])*90-L.pv[i]*7)*dt;L.pouch[i]+=L.pv[i]*dt}L.draw();
 let hx,hy,tilt=0;
@@ -102,6 +109,7 @@ if(st==='sgrab'){const k=Math.min(1,S.t/.35),e=ease(k);p.set(S.from.x+(L.GRAB[0]
 if(k>=1){ch.state='shold';S.t=0;A.sfx('hang');W.ripple(p.x,p.z,0x000000,1.6,ZY)}return{mode:'grip',grips:L.GR,sx:1,sy:1,sz:1,agit:.1}}
 // pull back: stage 1 eases GRAB→PULL, overdrive pushes further to PULL2 with a shaking body
 const pullPose=(L,c,jit)=>{const e1=ease(Math.min(1,c)),e2=ease(Math.max(0,c-1)),sd=L.side,sh=jit?(Math.random()-.5)*(.08*Math.min(1,c)+.35*e2):0;
+if(HELI()){p.set(L.GRAB[0]+sh*.3,ZY,LZ);ch.yaw=L.yaw;return[e1*.3,e2*.3]}
 p.set(L.GRAB[0]+(L.PULL[0]-L.GRAB[0])*e1+(L.PULL2[0]-L.PULL[0])*e2+sh,ZY+.15*e1+.25*e2+(jit?Math.abs(sh)*.6:0),LZ+(jit?(Math.random()-.5)*.25*e2:0));ch.yaw=L.yaw;
 L.pouch=[p.x-L.OF-sd*(1.1*e1+.5*e2),1.0+.3*(1-e1)-.15*e2,LZ];L.draw();return[e1,e2]};
 if(st==='shold'){const mc=maxC(L);if(S.charging){const was=S.c;S.c=Math.min(mc,S.c+dt/CH);
@@ -150,6 +158,7 @@ gf2.style.left=(1/mc*100)+'%';gf2.style.width=(Math.max(0,S.c-1)/mc*100).toFixed
 const AIM={sgrab:1,shold:1,sback:1,sfly:1,sheli:1};
 G.ticks.push(dt=>{if(AIM[ch.state]&&cur){G.slingYaw+=(cur.camYaw-G.slingYaw)*Math.min(1,dt*(ch.state==='sfly'?3.2:2.6))}else{G.slingYaw+=(0-G.slingYaw)*Math.min(1,dt*1.8);if(Math.abs(G.slingYaw)<.0005)G.slingYaw=0}
 const od=(cur&&ch.state==='shold')?Math.max(0,S.c-1):0;G.slingShake=Math.max(od*.35*(S.charging?1:0),G.slingShake*Math.pow(.02,dt));if(G.slingShake<.01)G.slingShake=0;
+{const hp=HELI();for(const L of LS){if(L.pad.visible!==hp){L.pad.visible=hp;L.fork.visible=L.band.visible=L.plate.visible=!hp;L.cracks.visible=!hp}if(hp){const bl=(Math.sin(performance.now()/260)>0);L.lights.forEach((b,i)=>b.visible=bl===(i%2===0))}}}
 for(const L of LS){const hold=L===cur&&(ch.state==='shold'||ch.state==='sback');const target=hold?.05*Math.min(1,S.c)+.26*Math.max(0,S.c-1):0;
 L.lv+=((target-L.lean)*120-L.lv*(hold?14:5))*dt;L.lean+=L.lv*dt;const j=hold&&S.charging?(Math.random()-.5)*.05*Math.max(0,S.c-1):0;L.fork.rotation.z=L.lean+j;
 const ck=hold?Math.max(0,S.c-1):Math.max(0,L.cracks.material.opacity-dt*.6);L.cracks.material.opacity=ck;if(Math.abs(L.lv)>.002||hold)L.draw()}
