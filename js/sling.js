@@ -51,7 +51,7 @@ if(st==='sback'){const k=Math.min(1,S.t/.32),c=Math.max(0,S.cb*(1-ease(k))-Math.
 if(k>=1){ch.state='shold';S.t=0;S.c=0}return{mode:'grip',grips:L.GR,sx:1-.12*e+Math.sin(k*9)*.05,sy:1-.18*e,sz:1+.32*e,agit:.3}}
 if(st==='sdrop'){const k=Math.min(1,S.t/.35),e=ease(k);p.set(L.GRAB[0]-sd*2.4*e,ZY+Math.sin(k*Math.PI)*1.2,LZ);L.pouch=L.rest.slice();L.draw();if(k>=1){ch.state='walk';ch.vx=ch.vz=0;p.y=ZY;W.ripple(p.x,p.z,0x000000,1.6,ZY);return{mode:'idle',sx:1,sy:1,sz:1}}return{mode:'held',sx:1,sy:1,sz:1,agit:.4}}
 if(st==='sfly'){const k=Math.min(1,S.t/TF),x=S.x0+(L.LAND[0]-S.x0)*k,y0=ZY,y1=ZY-BURY,y=y0+(y1-y0)*k+4*APEX*k*(1-k);p.set(x,y,LZ);ch.yaw=L.yaw;
-const vy=(y1-y0)+4*APEX*(1-2*k),vx=Math.abs(L.LAND[0]-S.x0);S.pitch=Math.atan2(vy,vx);S.roll+=dt*SPIN*(1-.25*k);G.slingYaw+=(L.camYaw-G.slingYaw)*Math.min(1,dt*3.2);
+const vy=(y1-y0)+4*APEX*(1-2*k),vx=Math.abs(L.LAND[0]-S.x0);S.pitch=Math.atan2(vy,vx);S.roll+=dt*SPIN*(1-.25*k);
 for(let i=0;i<3;i++){L.pv[i]+=((L.rest[i]-L.pouch[i])*90-L.pv[i]*7)*dt;L.pouch[i]+=L.pv[i]*dt}L.draw();
 if(k>=1){const TO=L.TO;ch.state='stuck';S.t=0;ch.area=TO;W.setArea(TO);G.setMode(TO<5?TO:2,true);G.emit('travel',TO);A.sfx('slam');A.sfx('splash');
 const mx=L.LAND[0]+sd*.35;L.mk.position.set(mx-L.OT,0,LZ);L.mk.rotation.y=Math.random()*6;L.mk.visible=true;L.mkT=-1;L.mkOp(1);W.ripple(mx,LZ,0x000000,4.2,ZY);setTimeout(()=>W.ripple(mx,LZ,0x000000,6.5,ZY),140);L.pouch=L.rest.slice();L.pv=[0,0,0];L.draw()}
@@ -69,9 +69,10 @@ addEventListener('keyup',e=>{if(e.code==='Space')release()});addEventListener('b
 {const b=document.querySelector('#acts button[data-k="enter"]');if(b){b.addEventListener('pointerdown',()=>{if(ch.state==='shold'){S.charging=true;A.sfx('tick')}});const up=()=>release();b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}}
 const gs=document.createElement('style');gs.textContent='#slg{position:fixed;z-index:26;left:0;top:0;width:150px;transform:translate(-50%,-100%);pointer-events:none;font:700 10px var(--fm,monospace);letter-spacing:.08em;color:#000}#slg .b{position:relative;height:12px;border:2px solid #000;background:#fff;margin-top:3px}#slg .f{position:absolute;left:0;top:0;bottom:0;background:#000;width:0}#slg .m{position:absolute;top:-5px;bottom:-5px;width:2px;background:#000;left:'+TH*100+'%}#slg .m:after{content:"";position:absolute;left:-3px;top:-4px;border:4px solid transparent;border-top-color:#000}#slg.ok .b{box-shadow:0 0 0 2px #fff,0 0 0 4px #000}#slg span{background:#fff;padding:0 3px}';document.head.appendChild(gs);
 const gd=document.createElement('div');gd.id='slg';gd.hidden=true;gd.innerHTML='<span>POWER</span><div class="b"><div class="f"></div><div class="m"></div></div>';document.body.appendChild(gd);const gf=gd.querySelector('.f');
-G.ticks.push(()=>{const on=G.view==='3d'&&(ch.state==='shold'||ch.state==='sback');if(gd.hidden===on)gd.hidden=!on;if(!on)return;const h=G.headScreen();gd.style.left=h.x+'px';gd.style.top=(h.y-46)+'px';gf.style.width=(S.c*100).toFixed(1)+'%';gd.classList.toggle('ok',S.c>=TH)});
+G.ticks.push(()=>{const on=G.view==='3d'&&(ch.state==='shold'||ch.state==='sback');if(gd.hidden===on)gd.hidden=!on;if(!on)return;const h=G.headScreen();gd.style.left=h.x+'px';gd.style.top=(h.y-(G.slingYaw?96:46))+'px';gf.style.width=(S.c*100).toFixed(1)+'%';gd.classList.toggle('ok',S.c>=TH)});
 // camera swing back + crater fade
-G.ticks.push(dt=>{if(ch.state!=='sfly'){G.slingYaw+=(0-G.slingYaw)*Math.min(1,dt*1.8);if(Math.abs(G.slingYaw)<.0005)G.slingYaw=0}
+const AIM={sgrab:1,shold:1,sback:1,sfly:1};
+G.ticks.push(dt=>{if(AIM[ch.state]&&cur){G.slingYaw+=(cur.camYaw-G.slingYaw)*Math.min(1,dt*(ch.state==='sfly'?3.2:2.6))}else{G.slingYaw+=(0-G.slingYaw)*Math.min(1,dt*1.8);if(Math.abs(G.slingYaw)<.0005)G.slingYaw=0}
 for(const L of LS)if(L.mkT>=0){L.mkT+=dt;const k=L.mkT<1.5?1:Math.max(0,1-(L.mkT-1.5)/5);L.mkOp(k);if(k<=0){L.mk.visible=false;L.mkT=-1}}});
 G.on('travel',a=>{for(const L of LS)if(a!==L.TO&&!(ch.state==='stuck'&&cur===L)){L.mk.visible=false;L.mkT=-1}});
 })();
