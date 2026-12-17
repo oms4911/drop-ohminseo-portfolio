@@ -10,7 +10,7 @@ const hx=(t0,t1,yc,sc,steps,rg=2)=>{const q=[],P=(t,k)=>{const a=t*TURNS*6.2832+
 for(let s=0;s<steps;s++){const ta=t0+(t1-t0)*s/steps,tb=t0+(t1-t0)*(s+1)/steps;for(const k of[0,1])q.push(...P(ta,k),...P(tb,k));if(s%rg===0)q.push(...P(ta,0),...P(ta,1))}return q};
 const ring=(r,y,op)=>{const m=G.poly(r,40,INK,op);m.rotation.x=-Math.PI/2;m.position.y=y;return m};
 // ---- pieces: [area, local x, local z]
-const SPOTS=[[0,-14,-8],[1,-10,-8],[2,-8,-10],[3,-6,-10],[4,-24,-10]],pieces=[];
+const SPOTS=[[0,-14,-8],[1,10,-8],[2,8,-10],[3,-6,-10],[4,-24,-10]],pieces=[];
 SPOTS.forEach(([a,x,z],i)=>{const g=W.zones[a];if(!g)return;const root=new T.Group();root.position.set(x,0,z);root.scale.setScalar(1.7);g.add(root);
 const fl=new T.Group();fl.position.y=2.6;root.add(fl);const body=G.lineset(hx(i/N,(i+1)/N,(i+.5)/N,1,36,6),INK,1);fl.add(body);
 const ghost=null;

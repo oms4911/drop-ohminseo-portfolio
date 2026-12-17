@@ -4,9 +4,9 @@
 // The two outer launchers (AIR IN G right edge, CONFESSION left edge) have a second stage: keep holding past the
 // first line into OVERDRIVE and release past the second line to skip CANON and land in the far map in one shot.
 (()=>{const T=THREE,C=G.C,W=G.world,A=G.audio,ZY=G.ZY,ch=G.ch,ease=k=>k*k*(3-2*k);
-const LX=30.5,LZ=2,PW=2.4,PH=3.4,STEM=1.3,BURY=1.15,PITCH_STUCK=-1.05,LAND_X=-14;
+const LX=30.5,LZ=2,PW=2.4,PH=3.4,STEM=1.3,BURY=1.15,PITCH_STUCK=-1.05,LAND_X=14;// land on the open right half (mixers sit on the left)
 const TH=.7,TH2=1.75,CH=1.1;// charge: 0..1 = stage 1 (line at TH), 1..2 = OVERDRIVE (line at TH2)
-const FLY={near:{tf:2.15,apex:30,spin:26},far:{tf:4.1,apex:82,spin:48}};
+const FLY={near:{tf:1.8,apex:26,spin:28},far:{tf:3.4,apex:68,spin:48}};
 const qa=new T.Quaternion(),qb=new T.Quaternion(),AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);
 const rq=(pitch,roll)=>{qa.setFromAxisAngle(AX,roll);qb.setFromAxisAngle(AZ,pitch);return qb.clone().multiply(qa)};
 const yawTo=(a,b,k)=>a+((b-a+Math.PI*3)%(Math.PI*2)-Math.PI)*k;

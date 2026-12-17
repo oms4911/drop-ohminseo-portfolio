@@ -36,12 +36,12 @@ W.syncMixer=()=>G.faders.forEach(f=>{f.cap.position.set(f.lx,.2,W.capZ(f.i));con
 G.on('mixer',()=>W.syncMixer());
 G.zoneTick.push(()=>{if(!G.faders.some(f=>f.area===G.area))return;G.faders.forEach(f=>{if(f.area===G.area){const pp=A.ppm&&A.ppm[f.i];f.led.scale.z=pp!=null?Math.max(.05,(Math.max(-60,pp)+60)/60*18):Math.max(.05,((G.loop||(G.media&&G.media.playing()))?A.pulse[f.i]:0)*lvl(f.i)*18)}})});
 // 1 GAME: mixer wall + gameplay monitor
-{const g=Z[1];mkMixer(1,'MIXER',16,[4,5,6]);
+{const g=Z[1];mkMixer(1,'MIXER',-12,[4,5,6]);
 
 }
 // 2 VIDEO lobby: three posters, each with a floor button that opens its own single-video map (zones 5-7)
 // MOCK UP → PACHELBEL'S CANON is reached by the slingshot launcher at the right edge (js/sling.js)
-mkMixer(2,'MIXER',16,[7,8,9,10]);mkMixer(5,'MIXER',16,[11,12,13,14]);mkMixer(6,'MIXER',16,[15,16,17,18]);
+mkMixer(2,'MIXER',-12,[7,8,9,10]);mkMixer(5,'MIXER',-12,[11,12,13,14]);mkMixer(6,'MIXER',-12,[15,16,17,18]);
 info(Z[2],[['GENERATIVE PRODUCTION',1.6,-18.5,17.5],['AIR IN G  /  MAIN PLAYER ON THIS SCREEN',1.1,-18.5,14,C.cyan],['LAUNCHER ON THE RIGHT EDGE  =  PACHELBEL\'S CANON  >  A KIND OF CONFESSION',1.1,-18.5,11.8]]);
 // 3 CREATIVE: synth slab with pads
 {const g=Z[3],O=G.O(3);

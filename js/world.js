@@ -5,7 +5,7 @@ const scene=new T.Scene();scene.fog=new T.FogExp2(C.bg,.0052);const cam=new T.Pe
 G.R=R;G.scene=scene;G.cam=cam;
 G.resize=()=>{const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();G.W=w;G.H=h};
 addEventListener('resize',G.resize);G.resize();
-const W=G.world={},V=T.Vector3;G.ZY=-80;G.area=-1;G.E=[[-60,-12],[-30,-12],[0,-12],[30,-12],[60,-12]];G.O=i=>({x:i===6?800:i*100,z:0});// sub maps sit 300 apart (AIR IN G 200, CANON 500, CONFESSION 800)
+const W=G.world={},V=T.Vector3;G.ZY=-80;G.area=-1;G.E=[[-60,-12],[-30,-12],[0,-12],[30,-12],[60,-12]];G.O=i=>({x:i===6?560:i*70,z:0});// zone origins 70 apart; MOCK UP sub maps: AIR IN G 140, CANON 350, CONFESSION 560 (210 apart)
 G.anchors={faders:[],pads:[]};G.inter=[];G.slabs=[];G.zoneTick=[];G.faders=[];G.baseY=()=>G.area<0?0:G.ZY;
 W.ground=(x,z,a)=>{let y=a<0?0:G.ZY;for(const s of G.slabs)if(s.area===a&&x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1)y=Math.max(y,s.y);return y};
 scene.add(new T.AmbientLight(0xffffff,.6));const dl=new T.DirectionalLight(0xffffff,.45);dl.position.set(-30,60,40);scene.add(dl);
