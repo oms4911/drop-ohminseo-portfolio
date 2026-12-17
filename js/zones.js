@@ -21,27 +21,28 @@ const info=(g,rows)=>rows.forEach(([s,h,x,y,col,al])=>tx(g,s,h*1.4,x*1.4,2.25+(y
 info(Z[0],[['OH MINSEO  /  202303099',1.5,-19,17.3],['CORE COMPETENCIES',.9,-19,14.6,C.cyan],
 ['01 VIDEO ENGINEERING',1.2,-19,12.5],['    + SOUND DESIGN',1.2,-19,10.5],['02 DAW COMPOSITION',1.2,-19,8.5],['03 DAW MIX + MASTER',1.2,-19,6.5],['MASTER TOOL   LOGIC PRO X',.9,-19,4.5,C.cyan],
 ['HISTORY',.9,7.5,14.6,C.cyan],['2023-PRESENT',.9,7.5,12.7],['BAEKSEOK ARTS',.9,7.5,11.1],['UNIVERSITY',.9,7.5,9.5],['2024.04-2025.10',.85,7.5,7.5],['3RD CORPS BAND',.9,7.5,5.9],['PERCUSSION',.9,7.5,4.3]]);
-const lvl2=i=>lvl(i);W.capZ=i=>9+(G.db[i]+48)/54*-18;
-const mkMixer=(zi,title,MX=12,ids=[0,1,2,3])=>{const g=Z[zi],O=G.O(zi),ZN=9,ZF=-9;
-const pf=G.rect(20,28,C.lime,1);pf.rotation.x=-Math.PI/2;pf.position.set(MX,.06,1);g.add(pf);flat(g,title,.8,MX,-14.6);
-ids.forEach((i,j)=>{const x=MX+(j-(ids.length-1)/2)*4.6,f={i,area:zi,x:O.x+x,zmin:ZN,zmax:ZF,lx:x};
+const lvl2=i=>lvl(i);G.mixDZ=G.mixDZ||{};W.capZ=i=>(G.mixDZ[i]||0)+9+(G.db[i]+48)/54*-18;
+// MX: centre x, DZ: shift toward the camera, SP: channel spacing (the platform widens with it)
+const mkMixer=(zi,title,MX=12,ids=[0,1,2,3],DZ=0,SP=4.6)=>{const g=Z[zi],O=G.O(zi),ZN=9+DZ,ZF=-9+DZ,PW=(ids.length-1)*SP+10;ids.forEach(i=>G.mixDZ[i]=DZ);
+const pf=G.rect(PW,28,C.lime,1);pf.rotation.x=-Math.PI/2;pf.position.set(MX,.06,1+DZ);g.add(pf);flat(g,title,.8,MX,-14.6+DZ);
+ids.forEach((i,j)=>{const x=MX+(j-(ids.length-1)/2)*SP,f={i,area:zi,x:O.x+x,zmin:ZN,zmax:ZF,lx:x};
 g.add(G.lineset([x-.18,.07,ZN,x-.18,.07,ZF,x+.18,.07,ZN,x+.18,.07,ZF,x-.18,.07,ZN,x+.18,.07,ZN,x-.18,.07,ZF,x+.18,.07,ZF],C.lime,1));
 const tk=[];for(let k=0;k<=9;k++){const z=ZN+(ZF-ZN)*k/9;tk.push(x-1.7,.07,z,x-.7,.07,z)}g.add(G.lineset(tk,C.cyan,1));
-flat(g,G.chName(i,zi,true),.6,x,-11.2);
+flat(g,G.chName(i,zi,true),.6,x,-11.2+DZ);
 const cap=G.box(3,.3,2.4,C.lime,1);g.add(cap);const gr=[];for(let k=-4;k<=4;k++)gr.push(-1.4,.16,k*.25,1.4,.16,k*.25);cap.add(G.lineset(gr,C.lime,1));
 const led=G.lineset([0,.07,0,0,.07,-1],C.lime,1);led.position.set(x+2,0,ZN);g.add(led);
-const db=flat(g,'',.7,x,-12.7);f.cap=cap;f.led=led;f.db=db;f.last=null;G.faders.push(f)});
+const db=flat(g,'',.7,x,-12.7+DZ);f.cap=cap;f.led=led;f.db=db;f.last=null;G.faders.push(f)});
 W.syncMixer()};
 W.syncMixer=()=>G.faders.forEach(f=>{f.cap.position.set(f.lx,.2,W.capZ(f.i));const key=G.mute[f.i]?'M':G.db[f.i];if(f.last!==key){f.last=key;G.setText(f.db,G.mute[f.i]?'MUTE':Math.round(G.db[f.i])+' DB',.7,C.lime,1)}});
 G.on('mixer',()=>W.syncMixer());
 G.zoneTick.push(()=>{if(!G.faders.some(f=>f.area===G.area))return;G.faders.forEach(f=>{if(f.area===G.area){const pp=A.ppm&&A.ppm[f.i];f.led.scale.z=pp!=null?Math.max(.05,(Math.max(-60,pp)+60)/60*18):Math.max(.05,((G.loop||(G.media&&G.media.playing()))?A.pulse[f.i]:0)*lvl(f.i)*18)}})});
 // 1 GAME: mixer wall + gameplay monitor
-{const g=Z[1];mkMixer(1,'MIXER',-12,[4,5,6]);
+{const g=Z[1];mkMixer(1,'MIXER',0,[4,5,6],6,6.5);
 
 }
 // 2 VIDEO lobby: three posters, each with a floor button that opens its own single-video map (zones 5-7)
 // MOCK UP → PACHELBEL'S CANON is reached by the slingshot launcher at the right edge (js/sling.js)
-mkMixer(2,'MIXER',-12,[7,8,9,10]);mkMixer(5,'MIXER',-12,[11,12,13,14]);mkMixer(6,'MIXER',-12,[15,16,17,18]);
+mkMixer(2,'MIXER',0,[7,8,9,10],6,6.5);mkMixer(5,'MIXER',0,[11,12,13,14],6,6.5);mkMixer(6,'MIXER',0,[15,16,17,18],6,6.5);
 info(Z[2],[['GENERATIVE PRODUCTION',1.6,-18.5,17.5],['AIR IN G  /  MAIN PLAYER ON THIS SCREEN',1.1,-18.5,14,C.cyan],['LAUNCHER ON THE RIGHT EDGE  =  PACHELBEL\'S CANON  >  A KIND OF CONFESSION',1.1,-18.5,11.8]]);
 // 3 CREATIVE: synth slab with pads
 {const g=Z[3],O=G.O(3);

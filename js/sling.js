@@ -4,7 +4,7 @@
 // The two outer launchers (AIR IN G right edge, CONFESSION left edge) have a second stage: keep holding past the
 // first line into OVERDRIVE and release past the second line to skip CANON and land in the far map in one shot.
 (()=>{const T=THREE,C=G.C,W=G.world,A=G.audio,ZY=G.ZY,ch=G.ch,ease=k=>k*k*(3-2*k);
-const LX=30.5,LZ=2,PW=2.4,PH=3.4,STEM=1.3,BURY=1.15,PITCH_STUCK=-1.05,LAND_X=14;// land on the open right half (mixers sit on the left)
+const LX=30.5,LZ=2,PW=2.4,PH=3.4,STEM=1.3,BURY=1.15,PITCH_STUCK=-1.05,LAND_X=21;// land beside the centred mixer, on the side the flight comes from
 const TH=.7,TH2=1.75,CH=1.1;// charge: 0..1 = stage 1 (line at TH), 1..2 = OVERDRIVE (line at TH2)
 const FLY={near:{tf:1.8,apex:26,spin:28},far:{tf:3.4,apex:68,spin:48}};
 const qa=new T.Quaternion(),qb=new T.Quaternion(),AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);
@@ -23,7 +23,7 @@ return MK[TO]={g:mk,t:-1,op:k=>mm.forEach(l=>l.material.opacity=l.userData.o0*k)
 // side +1: launcher on the right edge, flies right (+x). side -1: left edge, flies left. far = second-stage destination.
 function launcher(FROM,TO,side,name,ko,far){const OF=G.O(FROM).x,g=W.zones[FROM],X0=side*LX;
 const L={FROM,side,yaw:side>0?Math.PI/2:-Math.PI/2,camYaw:-side*Math.PI/2,lean:0,lv:0};
-L.near={TO,land:[G.O(TO).x+LAND_X,LZ],name:ko};if(far)L.far={TO:far[0],land:[G.O(far[0]).x+LAND_X,LZ],name:far[1],via:TO};
+L.near={TO,land:[G.O(TO).x-side*LAND_X,LZ],name:ko};if(far)L.far={TO:far[0],land:[G.O(far[0]).x-side*LAND_X,LZ],name:far[1],via:TO};
 mark(TO);if(far)mark(far[0]);
 // ---- model: Y fork + band (the fork leans back and shakes when overcharged)
 const lg=L.lg=new T.Group();lg.position.set(X0,0,LZ);lg.rotation.y=side>0?0:Math.PI;g.add(lg);
