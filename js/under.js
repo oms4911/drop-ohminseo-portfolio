@@ -2,12 +2,14 @@
 // plus a pixel-art room for each work map (PROFILE / GAME / MOCK UP / CREATIVE / CONTACT) behind the five doors on the abyss floor.
 // Free swim with WASD. Hold SPACE to charge a leg, release to fire it; it sticks into rock or gear; SPACE again reels you in (ODM-gear style).
 (()=>{const T=THREE,A=G.audio,W=G.world,$=id=>document.getElementById(id),coarse=matchMedia('(pointer:coarse)').matches;
-const VH=270,PIT={x:54,z:50},HW=576,HH=1470,HFY=HH-96,DOORS=[0,1,2,3,4].map(i=>({i,x:64+i*112}));
+// touch screens: almost no ground below the floors, so floors, pads and doors sit at the very bottom, under the joystick / ACT
+const PB=0,CY=.45,GND=coarse?12:72;
+const VH=270,PIT={x:54,z:50},HW=576,HH=1470,HFY=HH-(coarse?14:96),DOORS=[0,1,2,3,4].map(i=>({i,x:64+i*112}));
 let WW=HW,WH=HH,FY=HFY,mask=null,S=null;
 const U=G.under={active:false};G.uActive=()=>U.active;G.uRoom=null;
 // ---------- DOM ----------
 const css=document.createElement('style');css.textContent=`#under{position:absolute;inset:0;width:100%;height:100%;z-index:6;display:none;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none;cursor:crosshair}
-@media (pointer:coarse){body.under #hint{font-size:10px;line-height:1.35;padding:3px 7px;max-width:min(55%,360px);opacity:.92}body.under #hint b{padding:0 3px}body.under #acts button[data-k=mute]{display:inline-block!important;width:58px;height:40px;border-radius:0;font-size:11px}}
+@media (pointer:coarse){body.under #hint{font-size:10px;line-height:1.35;padding:3px 7px;max-width:min(55%,360px);opacity:.92}body.under #hint b{padding:0 3px}body.under #nav{display:none!important}body.under #acts button[data-k=mute]{display:inline-block!important;width:58px;height:40px;border-radius:0;font-size:11px}}
 #acts .aimk{display:none}@media (pointer:coarse){body.under #acts button[data-k=enter]{position:relative;overflow:visible;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 10px rgba(0,0,0,.06)}body.under #acts .aimk{display:block;position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px solid #000;border-radius:50%;background:rgba(0,0,0,.28);pointer-events:none}}
 #uHi{position:absolute;z-index:7;pointer-events:none;display:none}body.v2d #uHi{display:none!important}#bUp{display:none}body.under #bUp{display:inline-block}body.under #under{display:block}body.under #gl{visibility:hidden}body.under #map,body.under #bFP{display:none!important}body.v2d #under{display:none!important}
 body.rot #app{position:fixed;left:0;top:0;width:var(--rw);height:var(--rh);transform:rotate(90deg) translateY(-100%);transform-origin:top left}
@@ -52,7 +54,7 @@ let HUB=null;
 function buildHub(){if(HUB)return HUB;const w=HW,h=HH,r=G.rng(4242),k=kit(w,h),{m,P,Rf,Bx,Ci,Ri,Ln,txt}=k;
 const LX=new Float32Array(h),RX=new Float32Array(h);
 for(let y=0;y<h;y++){let c=w/2+46*Math.sin(y/200)+18*Math.sin(y/97+2),hw=160+48*Math.sin(y/130+1)+22*Math.sin(y/47)+10*Math.sin(y/19);
-const top=sst(0,150,y);hw=40+(hw-40)*Math.pow(top,1.25);c=w/2+(c-w/2)*top;const bot=sst(h-380,h-200,y);hw=hw+(w/2-8-hw)*bot;c=c+(w/2-c)*bot;
+const top=sst(0,150,y);hw=40+(hw-40)*Math.pow(top,1.25);c=w/2+(c-w/2)*top;const bot=sst(h-PB-380,h-PB-200,y);hw=hw+(w/2-8-hw)*bot;c=c+(w/2-c)*bot;
 const j=(hash(y>>2,7)-.5)*4+(hash(y>>3,9)-.5)*5;LX[y]=Math.max(6,c-hw+j);RX[y]=Math.min(w-6,c+hw-j*.7+(hash(y>>2,13)-.5)*4)}
 for(let y=0;y<h;y++){const l=LX[y],rr=RX[y],o=y*w;for(let x=0;x<w;x++)if(x<l||x>rr||y>=HFY)m[o+x]=1}
 const setM=(x,y)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<w&&y<h)m[y*w+x]=1};
@@ -68,7 +70,7 @@ bridge(x,y){const ww=96+(r()*60|0),F=fillOf(y),M=midOf(y);Bx(x,y,ww,7,F);Bx(x-6,
 mic(x,y){const F=fillOf(y);Rf(x+2,y,4,72,K,1);Ci(x+4,y-6,8,K,1);Ci(x+4,y-6,6,F,1);for(let j=-4;j<=2;j+=2)for(let i=-3;i<=3;i+=2)P(x+4+i,y-6+j,K);Bx(x-10,y+72,28,6,F)},
 keys(x,y){const F=fillOf(y);Bx(x,y,84,15,F);for(let q=1;q<12;q++)Ln(x+q*7,y+1,x+q*7,y+13,K,1);[0,1,3,4,5,7,8,10].forEach(q=>Rf(x+5+q*7,y+1,4,8,K,1))}};
 const ORDER=['speaker','bridge','cassette','fader','vinyl','keys','mic','bridge'];let n=0;
-for(let y=200;y<h-380;y+=110+r()*50){const L=LX[y|0],RR=RX[y|0],t=ORDER[n%ORDER.length],ww=t==='bridge'?160:t==='keys'?84:60,hh=t==='fader'?100:t==='mic'?90:50;
+for(let y=200;y<h-PB-380;y+=110+r()*50){const L=LX[y|0],RR=RX[y|0],t=ORDER[n%ORDER.length],ww=t==='bridge'?160:t==='keys'?84:60,hh=t==='fader'?100:t==='mic'?90:50;
 for(let tries=0;tries<8;tries++){const x=(L+14+r()*Math.max(1,RR-L-28-ww))|0,yy=y|0;if(free(x,yy,ww,hh)){ST[t](x,yy);n++;break}}}
 DOORS.forEach(d=>k.arch(d.x,HFY,'0'+(d.i+1),G.modes[d.i].id));txt('THE DEEP',w/2,HFY-150,3,120);txt('UNDER HUB',w/2,HFY-126,1,110);
 k.shade(HFY,true);
@@ -92,7 +94,7 @@ const RN=i=>i<5?G.modes[i].id:['CANON','CONFESSION'][i-5],DN=i=>i===2?'AIR IN G'
 const CRACK={2:[{side:1,to:5,via:5,far:6}],5:[{side:-1,to:2},{side:1,to:6}],6:[{side:-1,to:5,via:5,far:2}]};
 const SHORT=['DRM','BASS','SYN','AMB','AMB','MUS','FX','VN1','VN2','VLA','VC','VN1','VN2','VLA','VC','AR','VN','VLA','VC'];
 const RM=[];
-function buildRoom(i){if(RM[i])return RM[i];const w=640,h=330,F=h-72,k=kit(w,h),{m,P,Rf,Bx,Ln,txt}=k,cfg=ROOMS[i],CR=CRACK[i]||[],hasL=CR.some(c=>c.side<0),hasR=CR.some(c=>c.side>0),AX=hasL?76:44;
+function buildRoom(i){if(RM[i])return RM[i];const w=640,h=258+GND,F=258,k=kit(w,h),{m,P,Rf,Bx,Ln,txt}=k,cfg=ROOMS[i],CR=CRACK[i]||[],hasL=CR.some(c=>c.side<0),hasR=CR.some(c=>c.side>0),AX=hasL?76:44;
 for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<10||x>=w-10||y<22||y>=F)m[y*w+x]=1;
 const ledge=(x,y,ww)=>{Bx(x,y,ww,7,gv(206));Bx(x-5,y-2,7,11,gv(130));Bx(x+ww-2,y-2,7,11,gv(130));for(let q=0;q<2;q++){const a=x+8+q*(ww/2),b=a+16;for(let t=0;t<=1;t+=.03)P(a+(b-a)*t,y+7+Math.sin(t*Math.PI)*10,K)}};
 ledge(28,138,84);ledge(w-112,138,84);
@@ -142,7 +144,7 @@ if(rot!==!!G.rot){G.rot=rot;document.body.classList.toggle('rot',rot);setTimeout
 addEventListener('resize',()=>{if(coarse)orient()});addEventListener('orientationchange',()=>setTimeout(orient,200));
 function show(on){U.active=on;document.body.classList.toggle('under',on);if(!on)G.uRoom=null;orient()}
 function resetP(){Object.assign(p,P0);DR.st='none';hook.st='none';charging=false;p.st='free';near=null;dragF=null}
-function placeCam(){cam.x=Math.max(0,Math.min(Math.max(0,WW-VW),p.x-VW/2));cam.y=Math.max(0,Math.min(WH-VH,p.y-VH*.45))}
+function placeCam(){cam.x=Math.max(0,Math.min(Math.max(0,WW-VW),p.x-VW/2));cam.y=Math.max(0,Math.min(WH-VH,p.y-VH*CY))}
 function enterHub(o){use(buildHub());G.uRoom=null;resetP();if(o.door>=0){const d=DOORS[o.door];p.x=d.x;p.y=HFY-5;title=0;burst(p.x,p.y,16,90)}else{p.x=HW/2;p.y=10;p.vy=90;title=2.6;titleTxt=['THE DEEP','HOLD SPACE · FIRE A LEG · SPACE AGAIN TO REEL'];burst(p.x,4,14,70)}placeCam()}
 function enterRoom(i){use(buildRoom(i));G.uRoom=i;resetP();p.x=S.exit.x+(i<5?28:30);p.y=FY-5;title=2.2;titleTxt=[RN(i),i<5?'UNDER EDITION · '+G.modes[i].sub:RSUB(i)];burst(p.x,p.y,14,80);placeCam();G.setMode(i<5?i:2,true)}
 function swapRoom(i){stopRoomMedia();use(buildRoom(i));G.uRoom=i;hook.st='none';charging=false;near=null;dragF=null;p.fader=null;G.setMode(i<5?i:2,true)}
@@ -328,7 +330,7 @@ const pp=A.ppm&&A.ppm[c]!=null?(Math.max(-60,A.ppm[c])+60)/60:(G.loop&&c<4?(A.pu
 ptextS(cx,SHORT[c],X-cam.x+ox,f.top-16-cam.y,1,on?'#fff':'#bdbdbd','c');ptextS(cx,G.mute[c]?'MUTE':String(Math.round(G.db[c])),X-cam.x+ox,f.top-9-cam.y,1,on?'#fff':'#9a9a9a','c')})}
 function frame(dt,t){tm=t;if(!S)return;const bw=cv.clientWidth,bh0=cv.clientHeight;if(!bh0)return;const ar=bw/bh0;VW=Math.max(160,Math.round(VH*ar));if(cv.width!==VW||cv.height!==VH){cv.width=VW;cv.height=VH}cx.imageSmoothingEnabled=false;
 if(G.view==='3d'&&!fadeTo)step(dt);ox=VW>WW?Math.floor((VW-WW)/2):0;
-const tx=VW>=WW?0:Math.max(0,Math.min(WW-VW,p.x-VW/2)),ty=Math.max(0,Math.min(WH-VH,p.y-VH*.45));cam.x+=(tx-cam.x)*Math.min(1,dt*7);cam.y+=(ty-cam.y)*Math.min(1,dt*7);
+const tx=VW>=WW?0:Math.max(0,Math.min(WW-VW,p.x-VW/2)),ty=Math.max(0,Math.min(WH-VH,p.y-VH*CY));cam.x+=(tx-cam.x)*Math.min(1,dt*7);cam.y+=(ty-cam.y)*Math.min(1,dt*7);
 const jx=DR.shk?(Math.random()-.5)*DR.shk:0,jy=DR.shk?(Math.random()-.5)*DR.shk:0;cam.x+=jx;cam.y+=jy;
 cx.fillStyle='#000';cx.fillRect(0,0,VW,VH);const sx=Math.round(cam.x),sy=Math.round(cam.y),vw=Math.min(VW,WW),vh=Math.min(VH,WH);
 cx.drawImage(S.grad,sx,sy,vw,vh,ox,0,vw,vh);if(S.sil)cx.drawImage(S.sil,Math.round(sx*.85),Math.round(sy*.6),vw,vh,ox,0,vw,vh);
