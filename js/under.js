@@ -11,14 +11,14 @@ const U=G.under={active:false};G.uActive=()=>U.active;G.uRoom=null;
 const css=document.createElement('style');css.textContent=`#under{position:absolute;inset:0;width:100%;height:100%;z-index:6;display:none;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none;cursor:crosshair}
 @media (pointer:coarse){body.under #hint{font-size:10px;line-height:1.35;padding:3px 7px;max-width:min(55%,360px);opacity:.92}body.under #hint b{padding:0 3px}body.under #nav{display:none!important}body.under #acts button[data-k=mute]{display:inline-block!important;width:58px;height:40px;border-radius:0;font-size:11px}}
 #acts .aimk{display:none}@media (pointer:coarse){body.under #acts button[data-k=enter]{position:relative;overflow:visible;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 10px rgba(0,0,0,.06)}body.under #acts .aimk{display:block;position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px solid #000;border-radius:50%;background:rgba(0,0,0,.28);pointer-events:none}}
-#uHi{position:absolute;z-index:7;pointer-events:none;display:none}body.v2d #uHi{display:none!important}#bUp{display:none}body.under #bUp{display:inline-block}body.under #under{display:block}body.under #gl{visibility:hidden}body.under #map,body.under #bFP{display:none!important}body.v2d #under{display:none!important}
+#uHi{position:absolute;z-index:7;pointer-events:none;display:none}body.v2d #uHi{display:none!important}#bUp,#bDn{display:none}body.under #bUp,body.under.uhub #bDn{display:inline-block}body.under #under{display:block}body.under #gl{visibility:hidden}body.under #map,body.under #bFP{display:none!important}body.v2d #under{display:none!important}
 body.rot #app{position:fixed;left:0;top:0;width:var(--rw);height:var(--rh);transform:rotate(90deg) translateY(-100%);transform-origin:top left}
 #dropAsk{position:absolute;inset:0;z-index:45;display:grid;place-items:center;background:rgba(255,255,255,.35)}#dropAsk[hidden]{display:none}
 #dropAsk .dq{background:#fff;border:2px solid #000;padding:22px 26px 20px;min-width:min(320px,calc(100% - 40px));text-align:center;box-shadow:6px 6px 0 rgba(0,0,0,.3)}
 #dropAsk b{display:block;font:800 52px/1 var(--fd);letter-spacing:.06em}#dropAsk p{margin:10px 0 18px;font:500 13px var(--fb);color:#333}
 #dropAsk .yn{display:flex;gap:10px;justify-content:center}#dropAsk .yn button{min-width:96px;height:44px;border:2px solid #000;font:700 14px var(--fm);letter-spacing:.14em;background:#fff}#dropAsk .yn button.sel{background:#000;color:#fff}`;
 document.head.appendChild(css);
-const bUp=document.createElement('button');bUp.id='bUp';bUp.textContent='▲ 지상';bUp.title='지상 허브로 바로 올라가기';{const tl=document.querySelector('#top .tools'),bc=$('bChat');if(tl)tl.insertBefore(bUp,bc)}
+const bUp=document.createElement('button');bUp.id='bUp';bUp.textContent='▲ 지상';bUp.title='지상 허브로 바로 올라가기';const bDn=document.createElement('button');bDn.id='bDn';bDn.textContent='▼ 바닥';bDn.title='THE DEEP 바닥(문 앞)으로 바로 내려가기';{const tl=document.querySelector('#top .tools'),bc=$('bChat');if(tl){tl.insertBefore(bUp,bc);tl.insertBefore(bDn,bc)}}
 const hv=document.createElement('canvas');hv.id='uHi';hv.setAttribute('aria-hidden','true');const hx=hv.getContext('2d'),cc=document.createElement('canvas');cc.width=cc.height=40;const ccx=cc.getContext('2d');
 {const fr=$('frag');if(fr&&fr.parentNode!==$('app'))$('app').appendChild(fr)}
 const cv=document.createElement('canvas');cv.id='under';cv.setAttribute('aria-label','지하 허브 THE DEEP');$('app').insertBefore(cv,$('top'));$('app').insertBefore(hv,$('top'));const cx=cv.getContext('2d');
@@ -138,11 +138,11 @@ if(k==='down'){if(p.st==='attached'||p.st==='reeling'){p.st='free';hook.st='back
 if(k==='mute'&&(p.fader||near&&near.k==='fader')){G.toggleMute((p.fader||near.o).ch);A.sfx&&A.sfx('tick')}}
 function release(k){if(k==='space'&&DR.st==='charge'){drillRelease();return}if(k==='space'&&charging&&U.active)fire()}
 // ---------- scenes ----------
-function orient(){const want=U.active&&coarse;const so=screen.orientation;try{if(so&&so.lock)so.lock(want?'landscape':'portrait').catch(()=>{})}catch(e){}
+function orient(){const want=U.active&&coarse&&G.view!=='2d';// 2D page in the deep = portraitconst so=screen.orientation;try{if(so&&so.lock)so.lock(want?'landscape':'portrait').catch(()=>{})}catch(e){}
 const rot=want&&matchMedia('(orientation: portrait)').matches;document.documentElement.style.setProperty('--rw',innerHeight+'px');document.documentElement.style.setProperty('--rh',innerWidth+'px');
 if(rot!==!!G.rot){G.rot=rot;document.body.classList.toggle('rot',rot);setTimeout(()=>dispatchEvent(new Event('resize')),30)}}
-addEventListener('resize',()=>{if(coarse)orient()});addEventListener('orientationchange',()=>setTimeout(orient,200));
-function show(on){U.active=on;document.body.classList.toggle('under',on);if(!on)G.uRoom=null;orient()}
+addEventListener('resize',()=>{if(coarse)orient()});G.on('view',()=>{if(coarse&&U.active)setTimeout(orient,30)});addEventListener('orientationchange',()=>setTimeout(orient,200));
+function show(on){U.active=on;document.body.classList.toggle('under',on);if(!on)document.body.classList.remove('uhub');if(!on)G.uRoom=null;orient()}
 function resetP(){Object.assign(p,P0);DR.st='none';hook.st='none';charging=false;p.st='free';near=null;dragF=null}
 function placeCam(){cam.x=Math.max(0,Math.min(Math.max(0,WW-VW),p.x-VW/2));cam.y=Math.max(0,Math.min(WH-VH,p.y-VH*CY))}
 function enterHub(o){use(buildHub());G.uRoom=null;resetP();if(o.door>=0){const d=DOORS[o.door];p.x=d.x;p.y=HFY-5;title=0;burst(p.x,p.y,16,90)}else{p.x=HW/2;p.y=10;p.vy=90;title=2.6;titleTxt=['THE DEEP','HOLD SPACE · FIRE A LEG · SPACE AGAIN TO REEL'];burst(p.x,4,14,70)}placeCam()}
@@ -155,6 +155,8 @@ function goRoom(i){leave(()=>{stopRoomMedia();enterRoom(i)})}
 function goHub(door){leave(()=>{stopRoomMedia();enterHub({door})})}
 U.toZone=i=>{if(!U.active)return;if(G.view==='2d'){stopRoomMedia();enterRoom(i);fade=0;return}if(S.kind==='room'&&S.i===i)return;goRoom(i)};
 U.surface=()=>{if(U.active&&!fadeTo)exitTop()};bUp.addEventListener('click',()=>U.surface());
+// straight down to the hub floor (in front of the doors)
+U.floor=()=>{if(!U.active||fadeTo||!S||S.kind!=='hub')return;leave(()=>{resetP();p.x=HW/2;p.y=HFY-5;placeCam();burst(p.x,p.y,16,90);A.sfx&&A.sfx('splash')})};bDn.addEventListener('click',()=>U.floor());
 function exitTop(){leave(()=>{stopRoomMedia();show(false);G.teleport(-1,PIT.x,PIT.z-6.5);G.ch.state='fall';G.ch.vy=14;W.ripple(PIT.x,PIT.z,0x000000,4,0);A.sfx&&A.sfx('splash')})}
 U.hint=()=>{const b=s=>`<b>${s}</b>`,SP=coarse?'ACT':'SPACE';
 if(DR.st==='charge'){const c=DR.c,f=c.far!=null;if(DR.chg<1)return`${b(SP+' 계속 누르기')} 드릴 차징…`;if(DR.chg>=2&&f)return`${b('떼면 OVERDRIVE')} ${DN(c.via)} 통과 → ${b(DN(c.far))}`;return`${b('떼면 발사')} → ${DN(c.to)}`+(f?` · ${b('더 길게')} = OVERDRIVE ${DN(c.far)}`:'')}
@@ -366,5 +368,5 @@ else if(st.v){const m=st.v;hx.fillStyle='rgba(0,0,0,.45)';hx.fillRect(0,chh-10*q
 // keep the pixel character in front of the screen when it swims past
 const px=p.x-cam.x+ox,py=p.y-cam.y,sx0=s.x-cam.x+ox,sy0=s.y-cam.y;if(px+10>sx0&&px-10<sx0+s.w&&py+10>sy0&&py-10<sy0+s.h){ccx.clearRect(0,0,40,40);DC=ccx;DX=20-px;DY=20-py;try{drawChar()}finally{DC=cx;DX=DY=0}hx.imageSmoothingEnabled=false;hx.drawImage(cc,(px-20-sx0)*q,(py-20-sy0)*q,40*q,40*q)}
 if(fade>0){hx.fillStyle=`rgba(0,0,0,${fade})`;hx.fillRect(0,0,cw,chh)}}
-U.frame=(dt,t)=>{frame(dt,t);hiScreen()};U._t={p,hook,I,press,release,solid,mouse,DOORS,get FY(){return FY},get WH(){return WH},get WW(){return WW},get S(){return S},near:()=>near};
+U.frame=(dt,t)=>{frame(dt,t);hiScreen();const hb=!!(U.active&&S&&S.kind==='hub'&&p.y<HFY-80);if(hb!==document.body.classList.contains('uhub'))document.body.classList.toggle('uhub',hb)};U._t={p,hook,I,press,release,solid,mouse,DOORS,get FY(){return FY},get WH(){return WH},get WW(){return WW},get S(){return S},near:()=>near};
 })();
