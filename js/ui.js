@@ -11,12 +11,12 @@ P[0]=`<div class="apphead"><span class="mono">PROFILE</span><b>CORE COMPETENCIES
 P[1]=`<div class="apphead"><span class="mono">GAME</span><b>DIABLO</b></div>
 <div class="box wide app"><div class="vslot" data-vslot="game"></div></div>
 <div class="box wide app"><h2>Mixer · AMBIENT MUSIC FX</h2>${mixer([4,5,6])}</div>
-<div class="box wide app lgbox" data-logicbox><h2>Logic Pro Session · 디아블로</h2><p class="mono lgnote">게임 영상과 같이 재생돼요 · 소리는 위 영상에서</p></div>
+<div class="box wide app lgbox" data-logicbox="game"><h2>Logic Pro Session · 디아블로</h2><p class="mono lgnote">게임 영상과 같이 재생돼요 · 소리는 위 영상에서</p></div>
 <details class="notes"><summary>PROJECT NOTES</summary><p>음악은 Logic Pro X로 직접 제작했고, FX와 Ambient 사운드는 Splice를 통해 직접 작업했습니다. 믹서에서 각 레이어를 조절해 장면의 분위기를 바꿔 볼 수 있습니다.</p></details>`;
 P[2]=`<div class="apphead"><span class="mono">MOCK UP</span><b>GENERATIVE PRODUCTION</b></div>
 <div class="seg" role="tablist">${[['video','MAIN'],['show1',"PACHELBEL'S CANON"]].map(([id,n],i)=>`<button role="tab" data-vtab="${id}" aria-selected="${i==0}">${n}</button>`).join('')}</div>
 ${['video','show1'].map((id,i)=>`<div class="box wide app" data-vpanel="${id}"${i?' hidden':''}><div class="vslot" data-vslot="${id}"></div></div>`).join('')}
-${['video','show1'].map((id,i)=>`<div class="box wide app" data-vpanel="${id}"${i?' hidden':''}><h2>Mixer · 바이올린 1 · 바이올린 2 · 비올라 · 첼로</h2>${mixer([7+4*i,8+4*i,9+4*i,10+4*i])}</div>`).join('')}
+${['video','show1'].map((id,i)=>`<div class="box wide app" data-vpanel="${id}"${i?' hidden':''}><h2>${i?'Mixer · 전체 믹스':'Mixer · 바이올린 1 · 바이올린 2 · 비올라 · 첼로'}</h2>${mixer(i?[11]:[7,8,9,10])}</div><div class="box wide app lgbox nolg" data-vpanel="${id}" data-logicbox="${id}"${i?' hidden':''}><h2>Logic Pro Session · ${i?"Pachelbel's Canon":'Air in G'}</h2><p class="mono lgnote">위 플레이어와 같이 재생돼요 · 소리는 위 플레이어에서</p></div>`).join('')}
 <details class="notes"><summary>PROJECT NOTES</summary><p>영상의 콘셉트, 편집 리듬, 사운드 타이밍을 하나의 쇼릴로 연결합니다. 장면 전환과 음악 레이어를 함께 설계해 연출력과 후반작업 역량을 보여줍니다.</p>
 <div class="grid"><div class="box"><h2>PROMPT_INPUT</h2><div class="code">/generate <em>music_style:</em> "Cyberpunk Melodic Techno"\n<em>bpm:</em> 128  <em>mood:</em> "Dark, Energetic"\n<em>layers:</em> [Sub_Bass, Glitch_Perc, Ethereal_Pad]</div><p class="chips" style="margin-top:12px"><span>VIDEO_SYNC · FRAME MATCHING</span><span>AUDIO_ENGINE · LAYER CONTROL</span></p></div>
 </div>

@@ -41,7 +41,7 @@ G.zoneTick.push(()=>{if(!G.faders.some(f=>f.area===G.area))return;G.faders.forEa
 }
 // 2 VIDEO lobby: three posters, each with a floor button that opens its own single-video map (zones 5-7)
 // MOCK UP → PACHELBEL'S CANON is reached by the slingshot launcher at the right edge (js/sling.js)
-[[2,7],[5,11]].forEach(([i,b])=>mkMixer(i,'MIXER',12,[b,b+1,b+2,b+3]));
+mkMixer(2,'MIXER',12,[7,8,9,10]);mkMixer(5,'MIXER',12,[11]);
 info(Z[2],[['GENERATIVE PRODUCTION',1.6,-18.5,17.5],['AIR IN G  /  MAIN PLAYER ON THIS SCREEN',1.1,-18.5,14,C.cyan],['LAUNCHER ON THE RIGHT EDGE  =  PACHELBEL\'S CANON',1.1,-18.5,11.8]]);
 // 3 CREATIVE: synth slab with pads
 {const g=Z[3],O=G.O(3);
