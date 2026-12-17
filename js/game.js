@@ -4,7 +4,7 @@ const K={up:false,down:false,left:false,right:false},coarse=matchMedia('(pointer
 const bnd=a=>a<0?{x0:-68,x1:68,z0:-68,z1:68}:{x0:G.O(a).x-33,x1:G.O(a).x+33,z0:-20,z1:19};
 const gnd=()=>W.ground(ch.pos.x,ch.pos.z,ch.area),capPos=f=>new V(f.x,G.ZY+.35,W.capZ(f.i)),hangPos=f=>new V(f.x,G.ZY+.35,W.capZ(f.i));
 const FD=()=>G.faders.filter(f=>f.area===ch.area);let cp=new V(0,0,8),snap=true,time=0,fpK=0,fpPitch=0,lm={x:0,in:false};G.fp=false;const LK={l:0,r:0,u:0,d:0},LKM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'};
-G.toggleFP=on=>{G.fp=on===undefined?!G.fp:!!on;fpPitch=0;A.sfx('tab');if(!G.fp&&document.pointerLockElement)try{document.exitPointerLock()}catch(_){}G.toast(G.fp?(coarse?'VR 1인칭 · 화면을 드래그해 둘러보기 · 조이스틱 이동':'VR 1인칭 · 화면을 클릭하면 마우스로 둘러보기 · WASD 이동 · ESC 해제'):'3인칭 시점으로 돌아왔어요');G.emit('fp',G.fp)};$('bFP').onclick=()=>{if(G.started&&G.view==='3d')G.toggleFP()};G.fpHooks={startPortal:it=>startPortal(it),leap:f=>{ch.leap={f,from:ch.pos.clone(),t:0};ch.state='leap';A.sfx('tab')}};
+G.keys=K;G.toggleFP=on=>{G.fp=on===undefined?!G.fp:!!on;fpPitch=0;A.sfx('tab');if(!G.fp&&document.pointerLockElement)try{document.exitPointerLock()}catch(_){}G.toast(G.fp?(coarse?'VR 1인칭 · 화면을 드래그해 둘러보기 · 조이스틱 이동':'VR 1인칭 · 화면을 클릭하면 마우스로 둘러보기 · WASD 이동 · ESC 해제'):'3인칭 시점으로 돌아왔어요');G.emit('fp',G.fp)};$('bFP').onclick=()=>{if(G.started&&G.view==='3d')G.toggleFP()};G.fpHooks={startPortal:it=>startPortal(it),leap:f=>{ch.leap={f,from:ch.pos.clone(),t:0};ch.state='leap';A.sfx('tab')}};
 const dest=it=>{if(it.dest==='under')return{under:true,door:-1};if(it.dest>=0)return{area:it.dest,x:G.O(it.dest).x,z:5};const f=it.from??0;if(G.hubOrigin==='under'&&it.from!=null&&it.from>=0&&it.from<5)return{under:true,door:f};return{area:-1,x:G.E[f][0],z:G.E[f][1]+5}};
 function startPortal(it){ch.inter=it;ch.state='slam';ch.slamK=0;ch.hit=false;ch.auto=null}
 function hangAt(f){ch.anchor=f;ch.state='hang';ch.vy=0;A.sfx('hang');W.ripple(f.x,W.capZ(f.i),0x000000,1.6,G.ZY)}
@@ -70,6 +70,7 @@ G.on('mixer',e=>{if(G.started&&G.view==='3d'&&e.src&&!G.loop&&!G.isMediaArea(ch.
 let lh='';const hint=$('hint'),mn=n=>`<b>${n}</b>`;
 function setHint(){let h='';const s=ch.state;if((G.uActive&&G.uActive())){h=G.view==='3d'?G.under.hint():'';if(h!==lh){lh=h;hint.innerHTML=h;hint.hidden=!h}return}if(G.view==='3d'&&G.started){
 if(s==='stuck')h=`${mn(coarse?'ACT':'SPACE')} 땅에서 빠져나오기`;
+else if(s==='shold')h=`${mn(coarse?'ACT':'SPACE')} 길게 눌러 당기기 · 게이지 선을 넘기고 놓으면 발사 · ${mn(coarse?'조이스틱':'WASD')} 내려오기`;
 else if(s==='hang')h=`${mn(G.chName(ch.anchor.i,ch.area))} ${G.fmtDb(G.db[ch.anchor.i])}${G.mute[ch.anchor.i]?' MUTE':''} · ${mn('↑ ↓')} 조절 · ${mn(coarse?'MUTE':'M')} 음소거 · ◀▶ 채널 · ${mn('SPACE')} 내려오기`;
 else if(s==='held')h=FD().length?'페이더 위에 놓으면 올라탑니다':'놓으면 물 위로 떨어집니다';
 else if(s==='walk'&&G.fp&&G.fpTarget)h=`${mn(coarse?'ACT':'클릭 / SPACE')} ${G.fpTarget.label}`;

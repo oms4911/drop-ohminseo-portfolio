@@ -6,8 +6,8 @@ const LX=30.5,LZ=2,PW=2.4,PH=3.4,STEM=1.3,TF=2.15,APEX=30,BURY=1.15,SPIN=26,PITC
 const qa=new T.Quaternion(),qb=new T.Quaternion(),AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);
 const rq=(pitch,roll)=>{qa.setFromAxisAngle(AX,roll);qb.setFromAxisAngle(AZ,pitch);return qb.clone().multiply(qa)};
 const yawTo=(a,b,k)=>a+((b-a+Math.PI*3)%(Math.PI*2)-Math.PI)*k;
-G.slingStates={sgrab:1,spull:1,sfly:1,stuck:1,sfree:1};G.slingYaw=0;
-let cur=null;const S={t:0,from:null,roll:0,pitch:0,yaw0:0,r0:0};
+G.slingStates={sgrab:1,shold:1,sback:1,sdrop:1,sfly:1,stuck:1,sfree:1};const TH=.7,CH=1.1;G.slingYaw=0;
+let cur=null;const S={t:0,from:null,roll:0,pitch:0,yaw0:0,r0:0,c:0,cb:0,charging:false,x0:0};
 // side +1: launcher on the right edge, flies right (+x). side -1: left edge, flies left.
 function launcher(FROM,TO,side,name){const OF=G.O(FROM).x,OT=G.O(TO).x,g=W.zones[FROM],X0=side*LX;
 const L={FROM,TO,side,yaw:side>0?Math.PI/2:-Math.PI/2,camYaw:-side*Math.PI/2};
@@ -37,17 +37,21 @@ L.mk=mk;L.mkT=-1;L.mkOp=k=>mm.forEach(l=>l.material.opacity=l.userData.o0*k);
 G.inter.push({area:FROM,x:L.GRAB[0]-side*.3,z:LZ,r:3.2,kind:'use',sling:side,label:name+(side>0?' 으로 발사':' 로 발사'),fn:()=>G.sling(L)});
 return L}
 const LS=[launcher(2,5,1,"PACHELBEL'S CANON"),launcher(5,2,-1,'AIR IN G')];
-G.sling=L=>{if(!L||ch.state!=='walk'||G.view!=='3d')return;cur=L;ch.auto=null;ch.vx=ch.vz=0;ch.state='sgrab';S.t=0;S.from=ch.pos.clone();S.yaw0=ch.yaw;A.sfx('hang')};
+G.sling=L=>{if(!L||ch.state!=='walk'||G.view!=='3d')return;cur=L;ch.auto=null;ch.vx=ch.vz=0;ch.state='sgrab';S.t=0;S.c=0;S.charging=false;S.from=ch.pos.clone();S.yaw0=ch.yaw;A.sfx('hang')};
 G.slingFree=()=>{if(ch.state!=='stuck')return;ch.state='sfree';S.t=0;S.r0=((S.roll%6.2832)+6.2832)%6.2832;if(S.r0>Math.PI)S.r0-=6.2832;A.sfx('tab');W.ripple(ch.pos.x,ch.pos.z,0x000000,2.6,ZY);cur.mkT=0};
 G.slingStep=(dt,t)=>{const p=ch.pos,st=ch.state,L=cur;S.t+=dt;if(!L){ch.state='walk';return{mode:'idle',sx:1,sy:1,sz:1}}const sd=L.side;
 if(st==='sgrab'){const k=Math.min(1,S.t/.35),e=ease(k);p.set(S.from.x+(L.GRAB[0]-S.from.x)*e,ZY+Math.sin(k*Math.PI)*.6,S.from.z+(L.GRAB[1]-S.from.z)*e);ch.yaw=yawTo(S.yaw0,L.yaw,e);
-if(k>=1){ch.state='spull';S.t=0;A.sfx('tick')}return{mode:'grip',grips:L.GR,sx:1,sy:1,sz:1,agit:.1}}
-if(st==='spull'){const k=Math.min(1,S.t/.8),e=ease(k);p.set(L.GRAB[0]+(L.PULL[0]-L.GRAB[0])*e,ZY+.15*e,LZ);ch.yaw=L.yaw;
-L.pouch=[p.x-L.OF-sd*1.1*e,1.0+.3*(1-e),LZ];L.draw();if(k>.4&&Math.random()<dt*14)A.sfx('tick');
-if(k>=1){ch.state='sfly';S.t=0;S.roll=0;W.zones[L.TO].visible=true;A.sfx('slam');A.sfx('tab');W.ripple(p.x,p.z,0x000000,3,ZY);L.pv=[0,0,0]}
-return{mode:'grip',grips:L.GR,sx:1-.12*e,sy:1-.18*e,sz:1+.32*e,agit:.15+.35*e}}
-if(st==='sfly'){const k=Math.min(1,S.t/TF),x=L.PULL[0]+(L.LAND[0]-L.PULL[0])*k,y0=ZY,y1=ZY-BURY,y=y0+(y1-y0)*k+4*APEX*k*(1-k);p.set(x,y,LZ);ch.yaw=L.yaw;
-const vy=(y1-y0)+4*APEX*(1-2*k),vx=Math.abs(L.LAND[0]-L.PULL[0]);S.pitch=Math.atan2(vy,vx);S.roll+=dt*SPIN*(1-.25*k);G.slingYaw+=(L.camYaw-G.slingYaw)*Math.min(1,dt*3.2);
+if(k>=1){ch.state='shold';S.t=0;A.sfx('hang');W.ripple(p.x,p.z,0x000000,1.6,ZY)}return{mode:'grip',grips:L.GR,sx:1,sy:1,sz:1,agit:.1}}
+const pullPose=(L,c,jit)=>{const e=ease(c),sd=L.side;p.set(L.GRAB[0]+(L.PULL[0]-L.GRAB[0])*e+(jit?(Math.random()-.5)*.08*c:0),ZY+.15*e,LZ);ch.yaw=L.yaw;L.pouch=[p.x-L.OF-sd*1.1*e,1.0+.3*(1-e),LZ];L.draw();return e};
+if(st==='shold'){if(S.charging){const was=S.c;S.c=Math.min(1,S.c+dt/CH);if(was<TH&&S.c>=TH){A.sfx('blip');W.ripple(p.x,p.z,0x000000,2,ZY)}if(Math.random()<dt*(6+S.c*14))A.sfx('tick')}else S.c=Math.max(0,S.c-dt*2.5);
+const e=pullPose(L,S.c,S.charging);
+if(!S.charging&&S.c<.02&&G.keys&&(G.keys.up||G.keys.down||G.keys.left||G.keys.right)){ch.state='sdrop';S.t=0;A.sfx('tick')}
+return{mode:'grip',grips:L.GR,sx:1-.12*e,sy:1-.18*e,sz:1+.32*e,agit:.08+.3*e+(S.c>=TH?.25:0)}}
+if(st==='sback'){const k=Math.min(1,S.t/.32),c=Math.max(0,S.cb*(1-ease(k))-Math.sin(k*Math.PI)*.12*S.cb);const e=pullPose(L,Math.max(0,c),false);
+if(k>=1){ch.state='shold';S.t=0;S.c=0}return{mode:'grip',grips:L.GR,sx:1-.12*e+Math.sin(k*9)*.05,sy:1-.18*e,sz:1+.32*e,agit:.3}}
+if(st==='sdrop'){const k=Math.min(1,S.t/.35),e=ease(k);p.set(L.GRAB[0]-sd*2.4*e,ZY+Math.sin(k*Math.PI)*1.2,LZ);L.pouch=L.rest.slice();L.draw();if(k>=1){ch.state='walk';ch.vx=ch.vz=0;p.y=ZY;W.ripple(p.x,p.z,0x000000,1.6,ZY);return{mode:'idle',sx:1,sy:1,sz:1}}return{mode:'held',sx:1,sy:1,sz:1,agit:.4}}
+if(st==='sfly'){const k=Math.min(1,S.t/TF),x=S.x0+(L.LAND[0]-S.x0)*k,y0=ZY,y1=ZY-BURY,y=y0+(y1-y0)*k+4*APEX*k*(1-k);p.set(x,y,LZ);ch.yaw=L.yaw;
+const vy=(y1-y0)+4*APEX*(1-2*k),vx=Math.abs(L.LAND[0]-S.x0);S.pitch=Math.atan2(vy,vx);S.roll+=dt*SPIN*(1-.25*k);G.slingYaw+=(L.camYaw-G.slingYaw)*Math.min(1,dt*3.2);
 for(let i=0;i<3;i++){L.pv[i]+=((L.rest[i]-L.pouch[i])*90-L.pv[i]*7)*dt;L.pouch[i]+=L.pv[i]*dt}L.draw();
 if(k>=1){const TO=L.TO;ch.state='stuck';S.t=0;ch.area=TO;W.setArea(TO);G.setMode(TO<5?TO:2,true);G.emit('travel',TO);A.sfx('slam');A.sfx('splash');
 const mx=L.LAND[0]+sd*.35;L.mk.position.set(mx-L.OT,0,LZ);L.mk.rotation.y=Math.random()*6;L.mk.visible=true;L.mkT=-1;L.mkOp(1);W.ripple(mx,LZ,0x000000,4.2,ZY);setTimeout(()=>W.ripple(mx,LZ,0x000000,6.5,ZY),140);L.pouch=L.rest.slice();L.pv=[0,0,0];L.draw()}
@@ -57,6 +61,15 @@ if(st==='sfree'){const k=Math.min(1,S.t/.6),e=ease(k);p.set(L.LAND[0]-sd*1.6*e,Z
 if(k>=1){ch.state='walk';ch.vx=ch.vz=0;p.y=ZY;A.sfx('splash');W.ripple(p.x,p.z,0x000000,2.4,ZY);return{mode:'idle',sx:1,sy:1,sz:1}}
 return e<.55?{mode:'drill',rq:rq(sd*PITCH_STUCK*(1-e/.55),S.r0*(1-e/.55)),sx:.85,sy:.85,sz:1.25,agit:.4}:{mode:'held',sx:1,sy:1,sz:1,agit:.6}}
 return{mode:'idle',sx:1,sy:1,sz:1}};
+function release(){if(ch.state!=='shold'||!S.charging)return;S.charging=false;const L=cur,p=ch.pos;
+if(S.c>=TH){ch.state='sfly';S.t=0;S.roll=0;S.x0=p.x;W.zones[L.TO].visible=true;A.sfx('slam');A.sfx('tab');W.ripple(p.x,p.z,0x000000,3,ZY);L.pv=[0,0,0]}
+else{ch.state='sback';S.t=0;S.cb=S.c;A.sfx('hang');if(S.c>.15)G.toast('게이지가 선을 넘으면 놓아 주세요')}}
+addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat)return;const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;if(ch.state==='shold'&&G.view==='3d'){S.charging=true;A.sfx('tick')}},true);
+addEventListener('keyup',e=>{if(e.code==='Space')release()});addEventListener('blur',()=>{if(S.charging){S.charging=false;S.c=0}});
+{const b=document.querySelector('#acts button[data-k="enter"]');if(b){b.addEventListener('pointerdown',()=>{if(ch.state==='shold'){S.charging=true;A.sfx('tick')}});const up=()=>release();b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}}
+const gs=document.createElement('style');gs.textContent='#slg{position:fixed;z-index:26;left:0;top:0;width:150px;transform:translate(-50%,-100%);pointer-events:none;font:700 10px var(--fm,monospace);letter-spacing:.08em;color:#000}#slg .b{position:relative;height:12px;border:2px solid #000;background:#fff;margin-top:3px}#slg .f{position:absolute;left:0;top:0;bottom:0;background:#000;width:0}#slg .m{position:absolute;top:-5px;bottom:-5px;width:2px;background:#000;left:'+TH*100+'%}#slg .m:after{content:"";position:absolute;left:-3px;top:-4px;border:4px solid transparent;border-top-color:#000}#slg.ok .b{box-shadow:0 0 0 2px #fff,0 0 0 4px #000}#slg span{background:#fff;padding:0 3px}';document.head.appendChild(gs);
+const gd=document.createElement('div');gd.id='slg';gd.hidden=true;gd.innerHTML='<span>POWER</span><div class="b"><div class="f"></div><div class="m"></div></div>';document.body.appendChild(gd);const gf=gd.querySelector('.f');
+G.ticks.push(()=>{const on=G.view==='3d'&&(ch.state==='shold'||ch.state==='sback');if(gd.hidden===on)gd.hidden=!on;if(!on)return;const h=G.headScreen();gd.style.left=h.x+'px';gd.style.top=(h.y-46)+'px';gf.style.width=(S.c*100).toFixed(1)+'%';gd.classList.toggle('ok',S.c>=TH)});
 // camera swing back + crater fade
 G.ticks.push(dt=>{if(ch.state!=='sfly'){G.slingYaw+=(0-G.slingYaw)*Math.min(1,dt*1.8);if(Math.abs(G.slingYaw)<.0005)G.slingYaw=0}
 for(const L of LS)if(L.mkT>=0){L.mkT+=dt;const k=L.mkT<1.5?1:Math.max(0,1-(L.mkT-1.5)/5);L.mkOp(k);if(k<=0){L.mk.visible=false;L.mkT=-1}}});
